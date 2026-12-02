@@ -220,8 +220,9 @@ function soldierBase(B, skin, hi, mark = () => {}) {
         v += bl * (0.0035 * Math.sin(a * 7 + ph[2] + d * 40) + 0.0025 * Math.sin(d * 260 + Math.sin(a * 3) * 2.5));
         return v;
       },
-      col: (a, k, p) => feminine ? (p.v > 0.34 ? BARE_SKIN : DENIM) : (Math.abs(Math.sin(a) * -sx - 1) < 0.02 ? SEAMC : WH),
-      uv: (u, v) => feminine ? (v > 0.39 ? GEAR_TILE.skin : GEAR_TILE.poly) : atlasUV('camo', 0.04 + u * 0.8, (v + 0.1) / 0.9),
+      // Short civil denim ends high on the thigh; the lower leg remains uncovered.
+      col: (a, k, p) => feminine ? (p.v > 0.22 ? BARE_SKIN : DENIM) : (Math.abs(Math.sin(a) * -sx - 1) < 0.02 ? SEAMC : WH),
+      uv: (u, v) => feminine ? (v > 0.25 ? GEAR_TILE.skin : GEAR_TILE.poly) : atlasUV('camo', 0.04 + u * 0.8, (v + 0.1) / 0.9),
     });
   }
   mark('jambes');
@@ -479,7 +480,7 @@ function soldierGeometry(skin, lod) {
   if (Pp.ghillie) skinGhillie(B, skin, hi); // après tout ce qui porte de la toile camouflée (feuilles accrochées à ses sommets)
   if (!hi && SKINS[skin].cloth && !Pp.poncho) clothStaticInto(B, clothTpl(skin), 2); // tissu simulé, figé dans le modèle allégé (06gb-tissu.js)
   mark('tenue');
-  skinTags(B, skin, hi); mark('bandes');
+  if (skin !== 'female') skinTags(B, skin, hi); mark('bandes');
   SOLDIER_GEOS['stats' + key] = st;
   const geo = B.build();
   soldierBakeAO(geo);
