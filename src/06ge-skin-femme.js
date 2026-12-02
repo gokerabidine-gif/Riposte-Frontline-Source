@@ -37,22 +37,28 @@
   }
 
   function womanWeights(x, y, z, R) {
-    const p = new V3(x, y, z);
+    const p = new V3(x, y, z), side = SIDE_B(x < 0 ? -1 : 1);
     if (y >= 1.49) return [[SB.HEA, 1]];
     if (y >= 1.435) return [[SB.NEC, 0.72], [SB.HEA, 0.28]];
     if (y <= 0.12) return [[x < 0 ? SB.FTL : SB.FTR, 1]];
-    if (y < 0.99 && Math.abs(x) > 0.035 && Math.abs(x) < 0.24) {
-      const b = SIDE_B(x < 0 ? -1 : 1), hip = R.J[b.jHi], knee = R.J[b.jKn], foot = R.J[b.jFt];
-      const a = womanSegmentDistance(p, hip, knee), c = womanSegmentDistance(p, knee, foot);
-      const d = a.distance < c.distance ? a.t * hip.distanceTo(knee) : SD.thigh + c.t * knee.distanceTo(foot);
-      return legW(b)(d);
+
+    // Les bras pendent près des cuisses dans le modèle source : choisir le membre
+    // le plus proche évite d'affecter le bas des bras aux os des jambes.
+    let best = null;
+    if (y < 1.05 && Math.abs(x) > 0.035 && Math.abs(x) < 0.24) {
+      const hip = R.J[side.jHi], knee = R.J[side.jKn], foot = R.J[side.jFt];
+      const a = womanSegmentDistance(p, hip, knee), b = womanSegmentDistance(p, knee, foot);
+      best = { kind: 'leg', distance: Math.min(a.distance, b.distance),
+        d: a.distance < b.distance ? a.t * hip.distanceTo(knee) : SD.thigh + b.t * knee.distanceTo(foot) };
     }
-    if (Math.abs(x) > 0.20 && y > 0.72 && y < 1.49) {
-      const b = SIDE_B(x < 0 ? -1 : 1), sh = R.J[b.jSh], el = R.J[b.jEl], hand = R.J[b.jHa];
-      const a = womanSegmentDistance(p, sh, el), c = womanSegmentDistance(p, el, hand);
-      const d = a.distance < c.distance ? a.t * sh.distanceTo(el) : SD.ua + c.t * el.distanceTo(hand);
-      return armW(b)(d);
+    if (Math.abs(x) > 0.13 && y > 0.72 && y < 1.49) {
+      const sh = R.J[side.jSh], el = R.J[side.jEl], hand = R.J[side.jHa];
+      const a = womanSegmentDistance(p, sh, el), b = womanSegmentDistance(p, el, hand);
+      const arm = { kind: 'arm', distance: Math.min(a.distance, b.distance),
+        d: a.distance < b.distance ? a.t * sh.distanceTo(el) : SD.ua + b.t * el.distanceTo(hand) };
+      if (!best || arm.distance < best.distance) best = arm;
     }
+    if (best && best.distance < 0.14) return best.kind === 'arm' ? armW(side)(best.d) : legW(side)(best.d);
     return torsoW(p);
   }
 
