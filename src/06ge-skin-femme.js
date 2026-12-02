@@ -15,7 +15,7 @@
   const WOMAN_GEO = { hi: null, lo: null };
   const WOMAN_PLACEHOLDERS = { hi: null, lo: null };
   const WOMAN_MATS = {};
-  let womanPromise = null;
+  let WOMAN_TEXTURES = null, womanPromise = null;
 
   function womanPlaceholder(lod) {
     if (WOMAN_GEO[lod]) return WOMAN_GEO[lod];
@@ -118,14 +118,8 @@
       const getTex = async (slot, srgb) => slot && texDefs[slot.index] ? womanImageTexture(gltf, bin, texDefs[slot.index].source, srgb) : null;
       const [map, mr, normal] = await Promise.all([getTex(pbr.baseColorTexture, true), getTex(pbr.metallicRoughnessTexture, false), getTex(matDef.normalTexture, false)]);
       const color = pbr.baseColorFactor || [1, 1, 1, 1];
-      const applyMaterial = m => {
-        m.map = map; m.normalMap = normal; m.roughnessMap = mr; m.metalnessMap = mr;
-        m.color.setRGB(color[0], color[1], color[2]); m.metalness = pbr.metallicFactor === undefined ? 0 : pbr.metallicFactor;
-        m.roughness = pbr.roughnessFactor === undefined ? 1 : pbr.roughnessFactor;
-        m.side = matDef.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
-        m.transparent = matDef.alphaMode === 'BLEND'; m.alphaTest = matDef.alphaMode === 'MASK' ? (matDef.alphaCutoff || 0.5) : 0;
-        m.needsUpdate = true;
-      };
+      WOMAN_TEXTURES = { map, mr, normal, color, pbr, matDef };
+      const applyMaterial = m => womanApplyMaterial(m);
       for (const lod of ['hi', 'lo']) {
         WOMAN_GEO[lod] = geo;
         if (WOMAN_PLACEHOLDERS[lod]) WOMAN_PLACEHOLDERS[lod].copy(geo);
@@ -140,6 +134,17 @@
     return womanPromise;
   }
 
+  function womanApplyMaterial(m) {
+    if (!WOMAN_TEXTURES) return;
+    const { map, mr, normal, color, pbr, matDef } = WOMAN_TEXTURES;
+    m.map = map; m.normalMap = normal; m.roughnessMap = mr; m.metalnessMap = mr;
+    m.color.setRGB(color[0], color[1], color[2]);
+    m.metalness = pbr.metallicFactor === undefined ? 0 : pbr.metallicFactor;
+    m.roughness = pbr.roughnessFactor === undefined ? 1 : pbr.roughnessFactor;
+    m.side = matDef.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
+    m.transparent = matDef.alphaMode === 'BLEND'; m.alphaTest = matDef.alphaMode === 'MASK' ? (matDef.alphaCutoff || 0.5) : 0;
+    m.needsUpdate = true;
+  }
   function womanMaterial(key) {
     if (!WOMAN_MATS[key]) {
       const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
@@ -147,6 +152,7 @@
       WOMAN_MATS[key] = m;
       womanLoad();
     }
+    if (WOMAN_TEXTURES) womanApplyMaterial(WOMAN_MATS[key]);
     return WOMAN_MATS[key];
   }
 
