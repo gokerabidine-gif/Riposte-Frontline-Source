@@ -206,11 +206,11 @@ function drawFace(g, x0, y0, S, feminine = false) {
       const ex = x0 + (0.5 + cx) * S, ey = y0 + 0.425 * S;
       g.save();
       g.fillStyle = 'rgba(78,48,39,0.95)';
-      g.beginPath(); g.ellipse(ex, ey, S * 0.037, S * 0.016, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(ex, ey, S * 0.041, S * 0.020, 0, 0, TAU); g.fill();
       g.fillStyle = '#f0dfcf';
-      g.beginPath(); g.ellipse(ex, ey - S * 0.001, S * 0.030, S * 0.010, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(ex, ey - S * 0.001, S * 0.034, S * 0.014, 0, 0, TAU); g.fill();
       g.fillStyle = '#654332';
-      g.beginPath(); g.ellipse(ex, ey, S * 0.010, S * 0.010, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(ex, ey, S * 0.011, S * 0.012, 0, 0, TAU); g.fill();
       g.fillStyle = '#171719';
       g.beginPath(); g.arc(ex, ey, S * 0.005, 0, TAU); g.fill();
       g.fillStyle = '#fff4e9';
