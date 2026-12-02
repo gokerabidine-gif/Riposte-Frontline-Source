@@ -300,7 +300,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
   skinSurf(B, nph, nth, (u, v, o) => {
     const th = thOf(v), ph = phOf(u);
     headPt(th, ph, hv);
-    if (feminine) hv.x *= 1 - 0.07 * smoothstep(-0.015, -0.105, hv.y); // mâchoire plus fine, sans toucher au crâne ni aux yeux
+    if (feminine) hv.x *= 1 + 0.18 * smoothstep(-0.015, -0.105, hv.y); // adoucit la pointe du menton et redonne du volume à la mâchoire
     hv.applyMatrix4(hm);
     o.x = hv.x; o.y = hv.y; o.z = hv.z;
     o.w = th > 2.2 ? [[SB.HEA, 0.8], [SB.NEC, 0.2]] : SB.HEA;
@@ -312,7 +312,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
     // Coiffe courte et queue-de-cheval, liée à l'os de tête (aucun poids inventé ni changement du squelette).
     const HAIR = new THREE.Color(0x251a16), tile = GEAR_TILE.poly;
     skinSurf(B, hi ? 32 : 14, hi ? 14 : 6, (u, v, o) => {
-      const ph = (u - 0.5) * TAU, th = 0.035 + v * 0.92;
+      const ph = (u - 0.5) * TAU, th = 0.035 + v * 0.92 + 0.12 * Math.max(0, Math.cos(ph)) * smoothstep(0.35, 0.95, v);
       headPt(th, ph, hv, 0.002).applyMatrix4(hm);
       o.x = hv.x; o.y = hv.y; o.z = hv.z; o.w = SB.HEA; o.col = HAIR; o.U = tile[0]; o.V = tile[1];
     }, { out: true });
