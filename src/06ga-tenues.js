@@ -18,7 +18,7 @@
      l'interface : vert pour un allié, rouge pour un ennemi (tuile « tag » de l'atlas, skinTagPatch dans 06e-gear.js).
    - le chevron vert au-dessus des alliés reste (09m-marqueurs.js).
    ========================================================================== */
-const SKIN_IDS = ['assault', 'smg', 'sniper', 'shotgun'];
+const SKIN_IDS = ['assault', 'smg', 'sniper', 'shotgun', 'female'];
 /* camo : palette du camouflage (couleurs sRGB, voir drawCamo) ; gear : couleurs sRGB de l'équipement (converties en linéaire
    par skinGear) ; parts : pièces propres ; tone : couleur de la matière vue par un allié [0] et par un ennemi [1] ;
    seed : tirage du motif ; sym : symbole de l'écusson d'épaule ; cloth : modèle de tissu simulé (06gb-tissu.js) ; les tenues de
@@ -53,6 +53,18 @@ const SKINS = {
     parts: { helmet: 'camo', mask: 'fab', poncho: true, pouches: 'shells', cape: true }, cloth: () => ponchoClothTemplate(),
     tone: [[0.98, 0.97, 0.93], [0.46, 0.44, 0.43]],
   },
+};
+/* Personnage féminin autonome : même équipement tactique et même squelette, silhouette corporelle dédiée dans soldierBase. */
+SKINS.female = {
+  ...SKINS.assault,
+  name: _t('Opératrice'),
+  role: _t('Opératrice tactique'),
+  seed: 684,
+  sym: 'F',
+  camo: { ...SKINS.assault.camo, base: '#77765e', soft: ['#89866a', '#68694f', '#77765b'], mid: ['#9b8d70', '#555847', '#424638'], n: [55, 45, 32], branch: ['#34372c'], hi: '#c4b89c' },
+  gear: { ...SKINS.assault.gear, vest: '#85765a', pouch: '#918064' },
+  parts: { ...SKINS.assault.parts },
+  tone: [[1.08, 1.07, 1.03], [0.46, 0.46, 0.49]],
 };
 /* Couleurs (sRGB) des bandes de reconnaissance : celles de l'interface (--ally, --enemy dans shell.html) */
 const SKIN_REL = [0x8fd16a, 0xe4473b];
