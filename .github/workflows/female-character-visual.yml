@@ -66,3 +66,4 @@ jobs:
           retention-days: 14
 
 # Re-run visual capture for the latest female face and hair adjustments.
+# Refresh preview after scalp and eye proportion corrections.
