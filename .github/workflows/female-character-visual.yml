@@ -64,3 +64,5 @@ jobs:
           path: tools/dev/visual/shots/tenues-*.png
           if-no-files-found: warn
           retention-days: 14
+
+# Re-run visual capture for the latest female face and hair adjustments.
