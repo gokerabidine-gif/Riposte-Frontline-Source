@@ -6,7 +6,7 @@ des menus, dist/menu-theme.mp3, reste un fichier à côté du HTML : build.py n'
 la page. Les textures photo des cartes aussi (un fichier par surface dans dist/tex/, chargé au lancement d'une carte),
 et leurs illustrations (dist/maps/).
 Écrit aussi dist/version.json : l'identifiant de la version construite, que le jeu consulte pour se mettre à jour."""
-import base64,datetime,glob,hashlib,html as _html,json,os,re,shutil,subprocess,sys,tempfile
+import base64,datetime,glob,hashlib,html as _html,json,os,re,shutil,struct,subprocess,sys,tempfile
 sys.path.insert(0,"tools")
 import i18n,minif
 tags="" # three.js : dist/tex/three.<condensat>.js (socle, plus bas), servi par le site comme le reste
