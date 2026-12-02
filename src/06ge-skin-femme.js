@@ -20,7 +20,9 @@
   function womanPlaceholder(lod) {
     if (WOMAN_GEO[lod]) return WOMAN_GEO[lod];
     if (!WOMAN_PLACEHOLDERS[lod]) {
-      const g = new THREE.BufferGeometry();
+      // Keep a visible fallback while the GLB is fetched (or if the request fails).
+      // Clone: the shared assault geometry must never be overwritten by the async copy.
+      const g = _womanSoldierGeometry('assault', lod).clone();
       g.boundingSphere = new THREE.Sphere(new V3(0, 0.1, 0), 1.35);
       WOMAN_PLACEHOLDERS[lod] = g;
     }
@@ -103,6 +105,14 @@
       const binOffset = 20 + jsonLen + 8, binLen = dv.getUint32(20 + jsonLen, true), bin = bytes.slice(binOffset, binOffset + binLen);
       const primitive = gltf.meshes[0].primitives[0], attrs = primitive.attributes;
       const pos = womanAccessor(gltf, bin, attrs.POSITION), nor = womanAccessor(gltf, bin, attrs.NORMAL), uv = womanAccessor(gltf, bin, attrs.TEXCOORD_0);
+      // Apply the mesh node's authored translation/scale before calculating bone weights.
+      const node = (gltf.nodes || []).find(n => n.mesh === 0) || {};
+      const tr = node.translation || [0, 0, 0], sc = node.scale || [1, 1, 1];
+      for (let i = 0; i < pos.count; i++) {
+        pos.array[i * 3] = pos.array[i * 3] * sc[0] + tr[0];
+        pos.array[i * 3 + 1] = pos.array[i * 3 + 1] * sc[1] + tr[1];
+        pos.array[i * 3 + 2] = pos.array[i * 3 + 2] * sc[2] + tr[2];
+      }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos.array, 3));
       if (nor) geo.setAttribute('normal', new THREE.BufferAttribute(nor.array, 3));
