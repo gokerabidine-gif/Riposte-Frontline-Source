@@ -139,6 +139,10 @@
     const { map, mr, normal, color, pbr, matDef } = WOMAN_TEXTURES;
     m.map = map; m.normalMap = normal; m.roughnessMap = mr; m.metalnessMap = mr;
     m.color.setRGB(color[0], color[1], color[2]);
+    // Reapply the game's faction tint after the GLB's baseColorFactor; async texture
+    // loading must not silently turn every team into the same neutral color.
+    const key = Object.keys(WOMAN_MATS).find(k => WOMAN_MATS[k] === m);
+    if (key && key.startsWith('tp')) skinTone('woman', key.slice(2), m.color);
     m.metalness = pbr.metallicFactor === undefined ? 0 : pbr.metallicFactor;
     m.roughness = pbr.roughnessFactor === undefined ? 1 : pbr.roughnessFactor;
     m.side = matDef.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
