@@ -198,6 +198,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
   const R = soldierRest(), J = R.J, M = R.mats, P = skinGear(skin), Pp = SKINS[skin].parts, C = (h) => new THREE.Color(h);
   const feminine = skin === 'female';
   const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), AX = new V3(0, 0, -1), WH = C(0xffffff), SEAMC = new THREE.Color(0.7, 0.7, 0.7);
+  const DENIM = C(0x315b83), COTTON = C(0xe5e2dc), BARE_SKIN = C(0xc58e72);
   const rs = hi ? 1 : 0.5;
   // ---- jambes de pantalon : cuisse ample, genou, mollet ; le bas est rentré dans les rangers et bouffe par-dessus le col
   //      (bourrelet plissé), puis se resserre à l'intérieur de la tige
@@ -219,8 +220,8 @@ function soldierBase(B, skin, hi, mark = () => {}) {
         v += bl * (0.0035 * Math.sin(a * 7 + ph[2] + d * 40) + 0.0025 * Math.sin(d * 260 + Math.sin(a * 3) * 2.5));
         return v;
       },
-      col: (a) => (Math.abs(Math.sin(a) * -sx - 1) < 0.02 ? SEAMC : WH),
-      uv: (u, v) => atlasUV('camo', 0.04 + u * 0.8, (v + 0.1) / 0.9),
+      col: (a, k, p) => feminine ? (p.v > 0.34 ? BARE_SKIN : DENIM) : (Math.abs(Math.sin(a) * -sx - 1) < 0.02 ? SEAMC : WH),
+      uv: (u, v) => feminine ? (v > 0.39 ? GEAR_TILE.skin : GEAR_TILE.poly) : atlasUV('camo', 0.04 + u * 0.8, (v + 0.1) / 0.9),
     });
   }
   mark('jambes');
@@ -234,7 +235,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
       const bust = 0.018 * Math.exp(-(((y - 1.265) / 0.075) ** 2));
       return { c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w * hip * waist, w * hip * waist, f + bust, bk + bust * 0.3], n: 2.4, v: y };
     });
-    return skinLoft(B, S, Math.round(34 * rs) + 4, Object.assign({ wp: (p) => torsoW(p), uv: (u, v) => atlasUV('camo', 0.02 + u * 0.95, (v - y0) / 0.75 + uvK) }, o));
+    return skinLoft(B, S, Math.round(34 * rs) + 4, Object.assign({ wp: (p) => torsoW(p), col: () => feminine && tab === PANTS ? DENIM : WH, uv: (u, v) => feminine && tab === PANTS ? GEAR_TILE.poly : atlasUV('camo', 0.02 + u * 0.95, (v - y0) / 0.75 + uvK) }, o));
   };
   const PANTS = [[0.855, 0.1, 0.07, 0.078, 0.012], [0.885, 0.15, 0.092, 0.108, 0.01], [0.93, 0.163, 0.1, 0.114, 0.006], [0.98, 0.16, 0.098, 0.112, 0.002], [1.02, 0.15, 0.096, 0.104, 0.0], [1.06, 0.146, 0.096, 0.1, 0.0]]; // (fessiers en arrière, taille qui se resserre)
   torsoRing(PANTS, 0.855, 1.06, 0.62, { cap0: 0.03 });
@@ -242,10 +243,10 @@ function soldierBase(B, skin, hi, mark = () => {}) {
   // taille fine, dorsaux et poitrine plus larges (en V), haut du torse jusqu'à l'articulation de l'épaule (SD.shX) : la manche en part ;
   // trapèzes en pente douce du cou au deltoïde (le torse ne montait qu'à 1,39 m à l'aplomb de l'épaule, sous le haut du deltoïde à 1,47 m :
   // l'épaule faisait une boule à côté du cou, surtout bras levés)
-  torsoRing(SOLDIER_SHIRT, 1.0, 1.485, 0.0, { bump: (a, k) => 0.0015 * Math.sin(a * 4 + k * 1.7) });
+  torsoRing(SOLDIER_SHIRT, 1.0, 1.485, 0.0, { col: () => feminine ? COTTON : WH, uv: (u, v) => feminine ? GEAR_TILE.fab : atlasUV('camo', 0.02 + u * 0.95, v), bump: (a, k) => 0.0015 * Math.sin(a * 4 + k * 1.7) });
   // col de la veste
   skinLoft(B, [1.44, 1.47, 1.495].map((y, i) => ({ c: new V3(0, y, 0.004), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [0.071 - i * 0.004, 0.071 - i * 0.004, 0.064 - i * 0.003, 0.07 - i * 0.003], n: 2.2, v: y })), Math.round(24 * rs) + 4,
-    { wp: (p) => torsoW(p), uv: (u, v) => atlasUV('camo', 0.1 + u * 0.6, 0.66 + (v - 1.44) * 2), col: () => new THREE.Color(0.85, 0.85, 0.85) });
+    { wp: (p) => torsoW(p), uv: () => feminine ? GEAR_TILE.fab : atlasUV('camo', 0.1, 0.66), col: () => feminine ? COTTON : new THREE.Color(0.85, 0.85, 0.85) });
   mark('torse');
   // ---- bras (manches) : deltoïde, biceps, coude, avant-bras, jusqu'au gant
   for (const sx of [-1, 1]) {
@@ -263,10 +264,11 @@ function soldierBase(B, skin, hi, mark = () => {}) {
         v += 0.003 * Math.sin((d - SD.ua) * 160 + ph[1]) * Math.exp(-(((d - SD.ua) / 0.04) ** 2)) * Math.max(0, fr);
         return v;
       },
-      uv: (u, v) => atlasUV('camo', 0.45 + u * 0.52, (v + 0.1) / 0.7),
+      col: (a, k, p) => feminine ? (p.v > 0.43 ? BARE_SKIN : COTTON) : WH,
+      uv: (u, v) => feminine ? (v > 0.43 ? GEAR_TILE.skin : GEAR_TILE.fab) : atlasUV('camo', 0.45 + u * 0.52, (v + 0.1) / 0.7),
     });
     // gant : manchette et sangle, puis la main (doigts refermés, figés : poignée pour la droite, garde-main pour la gauche)
-    const G = P.glove, dW = SD.ua + SD.fa;
+    const G = feminine ? BARE_SKIN : P.glove, dW = SD.ua + SD.fa;
     skinSweep(B, [{ M: M[b.ua], L: SD.ua }, { M: M[b.fa], L: SD.fa }], [0.04], AX, X, Y, [[dW - 0.05, 0.036], [dW - 0.044, 0.0375], [dW - 0.03, 0.0355], [dW - 0.015, 0.0325], [dW + 0.005, 0.03]].map(([d, r]) => ({ d, r: [r * 1.05, r * 1.05, r * 0.92, r * 0.95], n: 2.3 })), Math.round(14 * rs) + 2, {
       w: (d) => armW(b, clamp((d - dW + 0.02) / 0.03, 0, 1) * 0.6)(d), col: (a, k) => (k === 1 || k === 2 ? G.clone().multiplyScalar(0.6) : G),
       uv: (u, v) => atlasUV('glove', u * 0.6 + 0.2, (v - dW + 0.06) / 0.14),
@@ -627,6 +629,7 @@ function gBand(B, pts, w, t, out, wt, col, uv, seg = 8) {
 /* Gilet porte-plaques, poches (selon la tenue), radio, ceinturon, étui de cuisse, genouillères */
 function soldierVest(B, skin, hi) {
   const R = soldierRest(), M = R.mats, P = skinGear(skin), Pp = SKINS[skin].parts, C = (h) => new THREE.Color(h);
+  if (skin === 'female') return; // tenue civile : pas de gilet, de ceinturon ni d'étui tactique
   const VEST = P.vest, POUCH = P.pouch, DARK = P.poly, BELT = P.belt, MET = C(0x3a3b3c), WH = C(0xffffff);
   const feminine = skin === 'female';
   const web = (u, v) => atlasUV('web', u, v), CH = SB.CHE;
