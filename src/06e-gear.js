@@ -202,19 +202,40 @@ function drawFace(g, x0, y0, S, feminine = false) {
   }
   g.putImageData(im, x0, y0);
   if (feminine) {
+    // Yeux en amande, alignés sur les reliefs sculptés du visage (pas de simples ovales flottants).
     const eye = (cx) => {
-      const ex = x0 + (0.5 + cx) * S, ey = y0 + 0.425 * S;
+      const ex = x0 + (0.5 + cx) * S, ey = y0 + 0.462 * S;
+      const w = S * 0.031, h = S * 0.013;
       g.save();
-      g.fillStyle = 'rgba(78,48,39,0.95)';
-      g.beginPath(); g.ellipse(ex, ey, S * 0.029, S * 0.012, 0, 0, TAU); g.fill();
-      g.fillStyle = '#f0dfcf';
-      g.beginPath(); g.ellipse(ex, ey - S * 0.001, S * 0.024, S * 0.009, 0, 0, TAU); g.fill();
-      g.fillStyle = '#654332';
-      g.beginPath(); g.ellipse(ex, ey, S * 0.008, S * 0.009, 0, 0, TAU); g.fill();
-      g.fillStyle = '#171719';
-      g.beginPath(); g.arc(ex, ey, S * 0.004, 0, TAU); g.fill();
-      g.fillStyle = '#fff4e9';
-      g.beginPath(); g.arc(ex - S * 0.003, ey - S * 0.004, S * 0.0025, 0, TAU); g.fill();
+      // ombre douce de l'orbite
+      const shade = g.createRadialGradient(ex, ey, S * 0.004, ex, ey, S * 0.039);
+      shade.addColorStop(0, 'rgba(92,59,48,0.22)');
+      shade.addColorStop(1, 'rgba(92,59,48,0)');
+      g.fillStyle = shade; g.beginPath(); g.ellipse(ex, ey, S * 0.039, S * 0.026, 0, 0, TAU); g.fill();
+      // contour et blanc de l'œil en forme amande
+      g.fillStyle = 'rgba(73,45,38,0.92)';
+      g.beginPath(); g.moveTo(ex - w, ey);
+      g.quadraticCurveTo(ex - w * 0.42, ey - h * 1.42, ex, ey - h * 1.12);
+      g.quadraticCurveTo(ex + w * 0.62, ey - h * 0.88, ex + w, ey);
+      g.quadraticCurveTo(ex + w * 0.48, ey + h * 1.12, ex, ey + h * 0.94);
+      g.quadraticCurveTo(ex - w * 0.62, ey + h * 0.86, ex - w, ey); g.closePath(); g.fill();
+      g.fillStyle = '#ead8c8';
+      g.beginPath(); g.moveTo(ex - w * 0.82, ey);
+      g.quadraticCurveTo(ex - w * 0.34, ey - h * 0.95, ex, ey - h * 0.82);
+      g.quadraticCurveTo(ex + w * 0.56, ey - h * 0.65, ex + w * 0.82, ey);
+      g.quadraticCurveTo(ex + w * 0.42, ey + h * 0.72, ex, ey + h * 0.68);
+      g.quadraticCurveTo(ex - w * 0.52, ey + h * 0.62, ex - w * 0.82, ey); g.closePath(); g.fill();
+      // iris, pupil and a restrained catchlight
+      g.fillStyle = '#76513b'; g.beginPath(); g.ellipse(ex, ey + S * 0.001, S * 0.0095, S * 0.0105, 0, 0, TAU); g.fill();
+      g.fillStyle = '#171719'; g.beginPath(); g.ellipse(ex, ey + S * 0.001, S * 0.0048, S * 0.007, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,246,235,0.9)'; g.beginPath(); g.arc(ex - S * 0.003, ey - S * 0.004, S * 0.0024, 0, TAU); g.fill();
+      // paupière supérieure et pli très léger
+      g.strokeStyle = 'rgba(67,43,37,0.86)'; g.lineWidth = Math.max(1, S * 0.0032);
+      g.beginPath(); g.moveTo(ex - w, ey);
+      g.quadraticCurveTo(ex - w * 0.18, ey - h * 1.58, ex + w, ey); g.stroke();
+      g.strokeStyle = 'rgba(116,77,64,0.48)'; g.lineWidth = Math.max(1, S * 0.002);
+      g.beginPath(); g.moveTo(ex - w * 0.72, ey - h * 1.55);
+      g.quadraticCurveTo(ex, ey - h * 2.05, ex + w * 0.72, ey - h * 1.42); g.stroke();
       g.restore();
     };
     eye(-0.062); eye(0.062);
