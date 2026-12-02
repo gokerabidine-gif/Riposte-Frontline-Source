@@ -1,11 +1,22 @@
 name: Female character visual check
 
 on:
+  push:
+    branches: [add-female-character]
+    paths:
+      - 'src/**'
+      - 'tools/dev/visual/tenues.js'
+      - 'tools/dev/visual/common.js'
+      - 'build.py'
+      - 'shell.html'
+      - 'assets/**'
+      - '.github/workflows/female-character-visual.yml'
   pull_request:
     branches: [main]
     paths:
       - 'src/**'
-      - 'tools/dev/visual/female-character.js'
+      - 'tools/dev/visual/tenues.js'
+      - 'tools/dev/visual/common.js'
       - 'build.py'
       - 'shell.html'
       - 'assets/**'
@@ -24,31 +35,31 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - name: Install Python image dependency
-        run: python -m pip install --upgrade pip pillow
+          node-version: '22'
       - name: Build game
-        run: python build.py
-      - name: Install visual test dependencies
-        working-directory: tools/dev/visual
-        run: npm ci
-      - name: Install Chromium
-        working-directory: tools/dev/visual
-        run: npx playwright install --with-deps chromium
-      - name: Capture female character in game
+        run: python3 build.py
+      - name: Install visual test dependencies and Chromium
         working-directory: tools/dev/visual
         run: |
-          export CHROMIUM="$(find "$HOME/.cache/ms-playwright" -type f \( -name chrome -o -name chromium \) | head -n 1)"
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Capture female character in game
+        working-directory: tools/dev/visual
+        env:
+          TENUES: female
+          VUES: face,dos,profil
+        run: |
+          export CHROMIUM="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
           test -n "$CHROMIUM"
-          node female-character.js shots
-      - name: Upload in-game screenshot
+          node tenues.js shots
+      - name: Upload in-game screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: female-character-in-game
-          path: tools/dev/visual/shots/female-character-in-game.png
+          path: tools/dev/visual/shots/tenues-*.png
           if-no-files-found: warn
           retention-days: 14
