@@ -221,7 +221,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
         return v;
       },
       // Short civil denim ends high on the thigh; the lower leg remains uncovered.
-      col: (a, k, p) => feminine ? (p.v > 0.22 ? BARE_SKIN : DENIM) : (Math.abs(Math.sin(a) * -sx - 1) < 0.02 ? SEAMC : WH),
+      col: (a, k, p, s) => feminine ? (s.v > 0.24 ? BARE_SKIN : DENIM) : (Math.abs(Math.sin(a) * -sx - 1) < 0.02 ? SEAMC : WH),
       uv: (u, v) => feminine ? (v > 0.25 ? GEAR_TILE.skin : GEAR_TILE.poly) : atlasUV('camo', 0.04 + u * 0.8, (v + 0.1) / 0.9),
     });
   }
