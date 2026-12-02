@@ -31,16 +31,17 @@
     return WOMAN_PLACEHOLDERS[lod];
   }
 
-  function womanSegmentDistance(p, a, b) {
-    const d = new V3().subVectors(b, a), len = d.length();
-    if (len < 1e-6) return { t: 0, distance: p.distanceTo(a) };
-    d.multiplyScalar(1 / len);
-    const t = clamp(new V3().subVectors(p, a).dot(d) / len, 0, 1);
-    return { t, distance: p.distanceTo(a.clone().addScaledVector(d, t * len)) };
+  // Scalar segment distance avoids millions of temporary Vector3 allocations on mobile.
+  function womanSegmentDistance(x, y, z, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    const len2 = dx * dx + dy * dy + dz * dz;
+    if (len2 < 1e-12) return { t: 0, distance: Math.hypot(x - a.x, y - a.y, z - a.z) };
+    const t = clamp(((x - a.x) * dx + (y - a.y) * dy + (z - a.z) * dz) / len2, 0, 1);
+    return { t, distance: Math.hypot(x - a.x - dx * t, y - a.y - dy * t, z - a.z - dz * t) };
   }
 
   function womanWeights(x, y, z, R) {
-    const p = new V3(x, y, z), side = SIDE_B(x < 0 ? -1 : 1);
+    const side = SIDE_B(x < 0 ? -1 : 1);
     if (y >= 1.49) return [[SB.HEA, 1]];
     if (y >= 1.435) return [[SB.NEC, 0.72], [SB.HEA, 0.28]];
     if (y <= 0.12) return [[x < 0 ? SB.FTL : SB.FTR, 1]];
@@ -50,19 +51,19 @@
     let best = null;
     if (y < 1.05 && Math.abs(x) > 0.035 && Math.abs(x) < 0.24) {
       const hip = R.J[side.jHi], knee = R.J[side.jKn], foot = R.J[side.jFt];
-      const a = womanSegmentDistance(p, hip, knee), b = womanSegmentDistance(p, knee, foot);
+      const a = womanSegmentDistance(x, y, z, hip, knee), b = womanSegmentDistance(x, y, z, knee, foot);
       best = { kind: 'leg', distance: Math.min(a.distance, b.distance),
         d: a.distance < b.distance ? a.t * hip.distanceTo(knee) : SD.thigh + b.t * knee.distanceTo(foot) };
     }
     if (Math.abs(x) > 0.13 && y > 0.72 && y < 1.49) {
       const sh = R.J[side.jSh], el = R.J[side.jEl], hand = R.J[side.jHa];
-      const a = womanSegmentDistance(p, sh, el), b = womanSegmentDistance(p, el, hand);
+      const a = womanSegmentDistance(x, y, z, sh, el), b = womanSegmentDistance(x, y, z, el, hand);
       const arm = { kind: 'arm', distance: Math.min(a.distance, b.distance),
         d: a.distance < b.distance ? a.t * sh.distanceTo(el) : SD.ua + b.t * el.distanceTo(hand) };
       if (!best || arm.distance < best.distance) best = arm;
     }
     if (best && best.distance < 0.14) return best.kind === 'arm' ? armW(side)(best.d) : legW(side)(best.d);
-    return torsoW(p);
+    return torsoW(new V3(x, y, z));
   }
 
   function womanAccessor(gltf, bin, index) {
