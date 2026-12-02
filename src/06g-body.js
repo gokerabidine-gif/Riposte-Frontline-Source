@@ -11,7 +11,7 @@
    radio et antenne, sac d'hydratation, ceinture, étui de cuisse, genouillères, rangers à semelle crantée,
    gants tactiques, casque à rails et coquilles d'écoute, cagoule et masque, lunettes balistiques ; puis les pièces propres
    à chaque tenue (06ga-tenues.js : jumelles de vision nocturne, capuche et lanières ghillie, poncho, cartouches).
-   Mensurations d'un homme de 1,76 m : cuisse 43 cm, jambe 42,5 cm, bras 29 cm, avant-bras 26,5 cm, épaules (articulations) à 32,4 cm
+   Mensurations du gabarit de base (1,76 m) : cuisse 43 cm, jambe 42,5 cm, bras 29 cm, avant-bras 26,5 cm, épaules (articulations) à 32,4 cm
    l'une de l'autre, assez près du torse pour que les manches en partent (silhouette athlétique, d'après le X Bot de Mixamo).
    Repère du modèle au repos : pieds à y = 0, regard vers -z, droite du soldat vers +x.
    ========================================================================== */
@@ -296,13 +296,29 @@ function soldierBase(B, skin, hi, mark = () => {}) {
   const thOf = (v) => (hi ? Math.PI * 0.93 * (v + 0.09 * Math.sin(v * TAU)) : v * Math.PI * 0.93);
   skinSurf(B, nph, nth, (u, v, o) => {
     const th = thOf(v), ph = phOf(u);
-    headPt(th, ph, hv).applyMatrix4(hm);
+    headPt(th, ph, hv);
+    if (feminine) hv.x *= 1 - 0.07 * smoothstep(-0.015, -0.105, hv.y); // mâchoire plus fine, sans toucher au crâne ni aux yeux
+    hv.applyMatrix4(hm);
     o.x = hv.x; o.y = hv.y; o.z = hv.z;
     o.w = th > 2.2 ? [[SB.HEA, 0.8], [SB.NEC, 0.2]] : SB.HEA;
     // sans lunettes (ghillie) : l'ouverture des yeux de la cagoule, dans l'ombre
     o.col = face ? WH : Pp.glasses === false && Math.abs(ph) < 0.75 && th > 1.32 && th < 1.6 ? EYES : KNIT;
     const uv = face ? atlasUV('face', 0.5 + ph / TAU, th / Math.PI) : atlasUV('glove', 0.5 + ph / TAU * 0.7, th / Math.PI * 0.5); o.U = uv[0]; o.V = uv[1];
   }, { out: true });
+  if (feminine) {
+    // Coiffe courte et queue-de-cheval, liée à l'os de tête (aucun poids inventé ni changement du squelette).
+    const HAIR = new THREE.Color(0x251a16), tile = GEAR_TILE.poly;
+    skinSurf(B, hi ? 32 : 14, hi ? 14 : 6, (u, v, o) => {
+      const ph = (u - 0.5) * TAU, th = 0.035 + v * 1.17;
+      headPt(th, ph, hv, 0.002).applyMatrix4(hm);
+      o.x = hv.x; o.y = hv.y; o.z = hv.z; o.w = SB.HEA; o.col = HAIR; o.U = tile[0]; o.V = tile[1];
+    }, { out: true });
+    const XH = new V3(1, 0, 0).transformDirection(hm), YH = new V3(0, 0, 1).transformDirection(hm);
+    const tail = [
+      [-0.012, 0.087, 0.030], [-0.052, 0.103, 0.027], [-0.102, 0.108, 0.021], [-0.148, 0.096, 0.010],
+    ].map(([y, z, r]) => ({ c: new V3(0, y, z).applyMatrix4(hm), X: XH, Y: YH, r: [r, r, r * 0.9, r * 0.9], n: 2.2, v: y }));
+    skinLoft(B, tail, hi ? 14 : 7, { wp: () => SB.HEA, col: () => HAIR, uv: () => tile });
+  }
 }
 /* Rangers montantes (23 cm) : le pantalon est rentré dans la tige et bouffe par-dessus le col rembourré. Avant-pied
    à bout renforcé, laçage du cou-de-pied au haut de la tige, semelle épaisse à talon et cambrure, qui déborde de l'empeigne.
@@ -481,7 +497,7 @@ function soldierMaterial(skin, rel) {
 }
 /* Matières créées avant les ombres en cascade et pas encore dans la scène (une tenue qu'aucun soldat ne porte au démarrage) */
 function soldierMatsCsm() { for (const k in SOLDIER_MATS) csmMaterial(SOLDIER_MATS[k]); }
-/* Tout ce qui sert aux soldats, construit au démarrage (rien de lourd en pleine partie) : géométries des quatre tenues aux deux
+/* Tout ce qui sert aux soldats, construit au démarrage (rien de lourd en pleine partie) : géométries des cinq tenues aux deux
    niveaux de détail, textures, matières vues par un allié et par un ennemi */
 function soldierPrebuild() { for (const s of SKIN_IDS) { soldierGeometry(s, 'hi'); soldierGeometry(s, 'lo'); soldierMaterial(s, 0); soldierMaterial(s, 1); } }
 /* skin : tenue (SKINS) ; rel : relation au joueur (0 allié, 1 ennemi) */
@@ -612,6 +628,7 @@ function gBand(B, pts, w, t, out, wt, col, uv, seg = 8) {
 function soldierVest(B, skin, hi) {
   const R = soldierRest(), M = R.mats, P = skinGear(skin), Pp = SKINS[skin].parts, C = (h) => new THREE.Color(h);
   const VEST = P.vest, POUCH = P.pouch, DARK = P.poly, BELT = P.belt, MET = C(0x3a3b3c), WH = C(0xffffff);
+  const feminine = skin === 'female';
   const web = (u, v) => atlasUV('web', u, v), CH = SB.CHE;
   // sans porte-plaques (parts.carrier === false, le Gilet jaune et son gilet de haute visibilité) : ceinturon, étui de cuisse et genouillères seuls
   if (Pp.carrier !== false) {
@@ -619,7 +636,7 @@ function soldierVest(B, skin, hi) {
     gBox(B, 0.275, 0.33, 0.036, 0.012, gMat(0, 1.235, -0.146, 0.12), CH, VEST, web, 1.0, hi ? 2 : 0);
     gBox(B, 0.285, 0.35, 0.034, 0.012, gMat(0, 1.245, 0.12, -0.07), CH, VEST, web, -0.9, hi ? 2 : 0);
     // ceinture de gilet (cummerbund) : bande MOLLE tout autour du ventre
-    const cb = [[1.058, 0.15, 0.106, 0.112, 0], [1.07, 0.155, 0.112, 0.116, 0], [1.2, 0.172, 0.13, 0.12, -0.005], [1.212, 0.167, 0.124, 0.114, -0.005]]; // (s'évase de la taille à la poitrine)
+    const cb = [[1.058, 0.15, 0.106, 0.112, 0], [1.07, 0.155, 0.112, 0.116, 0], [1.2, 0.172, 0.13, 0.12, -0.005], [1.212, 0.167, 0.124, 0.114, -0.005]].map(([y, w, f, bk, zc]) => { const k = feminine ? 1 - 0.10 * Math.exp(-(((y - 1.065) / 0.055) ** 2)) : 1; return [y, w * k, f * k, bk * k, zc]; }); // (s'évase de la taille à la poitrine)
     skinLoft(B, cb.map(([y, w, f, bk, zc]) => ({ c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 2.6, v: y })), hi ? 36 : 14,
       { wp: (p) => torsoW(p), col: () => VEST, uv: (u, v) => web(u, (v - 1.05) / 0.25) });
     // bretelles rembourrées, de la plaque avant à la plaque arrière par-dessus les épaules (posées sur les trapèzes)
@@ -658,7 +675,7 @@ function soldierVest(B, skin, hi) {
     if (hi && !Pp.cape) gBox(B, 0.08, 0.025, 0.02, 0.008, gMat(0, 1.405, 0.155, -0.3), CH, DARK, 'nyl');
   }
   // ceinturon et boucle ; étui de cuisse (plateforme, étui et crosse du pistolet) ; poche vide-chargeur à gauche
-  const bl = [[1.018, 0.158, 0.106, 0.113, 0], [1.022, 0.16, 0.108, 0.115, 0], [1.058, 0.155, 0.106, 0.11, 0], [1.062, 0.151, 0.102, 0.106, 0]];
+  const bl = [[1.018, 0.158, 0.106, 0.113, 0], [1.022, 0.16, 0.108, 0.115, 0], [1.058, 0.155, 0.106, 0.11, 0], [1.062, 0.151, 0.102, 0.106, 0]].map(([y, w, f, bk, zc]) => { const k = feminine ? 1 - 0.10 * Math.exp(-(((y - 1.04) / 0.055) ** 2)) : 1; return [y, w * k, f * k, bk * k, zc]; });
   skinLoft(B, bl.map(([y, w, f, bk, zc]) => ({ c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 2.5, v: y })), hi ? 34 : 12,
     { wp: (p) => torsoW(p), col: () => BELT, uv: () => GEAR_TILE.nyl });
   gBox(B, 0.052, 0.036, 0.012, 0.004, gMat(0, 1.04, -0.112), SB.PEL, MET, 'met');
