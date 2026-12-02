@@ -231,10 +231,11 @@ function soldierBase(B, skin, hi, mark = () => {}) {
     const rows = tab.filter((r) => r[0] >= y0 - 1e-6 && r[0] <= y1 + 1e-6), nr = rows.length;
     const S = rows.map(([y, w, f, bk, zc]) => {
       if (!feminine) return { c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 2.4, v: y };
-      const hip = 1 + 0.12 * smoothstep(0.86, 0.96, y) * (1 - smoothstep(0.99, 1.045, y));
-      const waist = 1 - 0.14 * Math.exp(-(((y - 1.055) / 0.045) ** 2));
-      const bust = 0.018 * Math.exp(-(((y - 1.265) / 0.075) ** 2));
-      return { c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w * hip * waist, w * hip * waist, f + bust, bk + bust * 0.3], n: 2.4, v: y };
+      const hip = 1 + 0.16 * smoothstep(0.86, 0.96, y) * (1 - smoothstep(0.99, 1.045, y));
+      const waist = 1 - 0.18 * Math.exp(-(((y - 1.055) / 0.045) ** 2));
+      const bust = 0.023 * Math.exp(-(((y - 1.265) / 0.075) ** 2));
+      const shoulder = 1 - 0.035 * smoothstep(1.32, 1.48, y);
+      return { c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w * hip * waist * shoulder, w * hip * waist * shoulder, f + bust, bk + bust * 0.3], n: 2.4, v: y };
     });
     return skinLoft(B, S, Math.round(34 * rs) + 4, Object.assign({ wp: (p) => torsoW(p), col: () => feminine && tab === PANTS ? DENIM : WH, uv: (u, v) => feminine && tab === PANTS ? GEAR_TILE.poly : atlasUV('camo', 0.02 + u * 0.95, (v - y0) / 0.75 + uvK) }, o));
   };
