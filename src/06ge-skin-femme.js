@@ -165,5 +165,4 @@
     if (i >= 0) SKIN_IDS.splice(i, 1);
     try { _womanSoldierPrebuild(); } finally { if (i >= 0) SKIN_IDS.splice(i, 0, 'woman'); }
   };
-  womanLoad();
 })();
