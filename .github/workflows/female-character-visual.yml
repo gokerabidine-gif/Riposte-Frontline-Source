@@ -46,11 +46,12 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: Capture female character in game
+      - name: Capture close female character views
         working-directory: tools/dev/visual
         env:
           TENUES: female
-          VUES: face,dos,profil
+          Q: low
+          VUES: pres-1,pres-2,tetes
         run: |
           export CHROMIUM="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
           test -n "$CHROMIUM"
@@ -59,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: female-character-in-game
+          name: female-character-close-views
           path: tools/dev/visual/shots/tenues-*.png
           if-no-files-found: warn
           retention-days: 14
