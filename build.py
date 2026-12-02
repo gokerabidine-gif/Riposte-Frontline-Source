@@ -132,6 +132,8 @@ for f in sorted(glob.glob("assets/maps/*.webp")):
 for f in glob.glob("dist/maps/*.webp"):
     if "maps/"+os.path.basename(f) not in art.values(): os.remove(f)
 print("illustrations des cartes :",", ".join(f"{k} ({os.path.getsize('dist/'+v)//1024} Ko)" for k,v in art.items()) or "aucune")
+# Modèle GLB de la tenue femme : servi à part, chargé uniquement si cette tenue est sélectionnée.
+shutil.copy2('woman-base-character.glb', 'dist/woman-base-character.glb')
 # Dictionnaire anglais (i18n/en.txt, voir src/00-i18n.js) : clé française, traduction
 en_dict,en_errs=i18n.load_en()
 if en_errs: raise SystemExit("i18n/en.txt :\n  "+"\n  ".join(en_errs))
