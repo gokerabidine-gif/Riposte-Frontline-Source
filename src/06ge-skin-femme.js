@@ -41,13 +41,13 @@
     if (y >= 1.49) return [[SB.HEA, 1]];
     if (y >= 1.435) return [[SB.NEC, 0.72], [SB.HEA, 0.28]];
     if (y <= 0.12) return [[x < 0 ? SB.FTL : SB.FTR, 1]];
-    if (y < 0.99 && Math.abs(x) < 0.24) {
+    if (y < 0.99 && Math.abs(x) > 0.035 && Math.abs(x) < 0.24) {
       const b = SIDE_B(x < 0 ? -1 : 1), hip = R.J[b.jHi], knee = R.J[b.jKn], foot = R.J[b.jFt];
       const a = womanSegmentDistance(p, hip, knee), c = womanSegmentDistance(p, knee, foot);
       const d = a.distance < c.distance ? a.t * hip.distanceTo(knee) : SD.thigh + c.t * knee.distanceTo(foot);
       return legW(b)(d);
     }
-    if (Math.abs(x) > 0.17 && y > 0.72 && y < 1.49) {
+    if (Math.abs(x) > 0.20 && y > 0.72 && y < 1.49) {
       const b = SIDE_B(x < 0 ? -1 : 1), sh = R.J[b.jSh], el = R.J[b.jEl], hand = R.J[b.jHa];
       const a = womanSegmentDistance(p, sh, el), c = womanSegmentDistance(p, el, hand);
       const d = a.distance < c.distance ? a.t * sh.distanceTo(el) : SD.ua + c.t * el.distanceTo(hand);
