@@ -19,7 +19,7 @@ const out = process.argv[2] || path.join(HERE, 'shots');
     let i = 0;
     const skins = list === 'defi' ? SKIN_DEFI : list ? list.split(',') : SKIN_IDS, n = skins.length * 2;
     for (const s of skins) for (const rel of [0, 1]) {
-      const M = makeSoldier(s, rel, { assault: 'm4', smg: 'mp5', sniper: 'l96', shotgun: 'm1014', nomad: 'm1014', tempest: 'l96', verdant: 'l96', raptor: 'mp5', void: 'm4', gilet: 'm4' }[s]);
+      const M = makeSoldier(s, rel, { assault: 'm4', smg: 'mp5', sniper: 'l96', shotgun: 'm1014', female: 'm4', nomad: 'm1014', tempest: 'l96', verdant: 'l96', raptor: 'mp5', void: 'm4', gilet: 'm4' }[s]);
       const e = { model: M, pos: new V3(x0 - (n - 1) * 0.55 + i * 1.1, y0, z0), vel: new V3(), yaw: 0, pitch: 0, alive: true, crouchAmt: 0, onGround: true, isPlayer: false, visible: false, target: null, lastShotT: -9, lastSeenT: -99, arms: { adsW: 0 }, recoil: 0 };
       setSoldierLod(M, true); __T.push(e); i++;
     }
