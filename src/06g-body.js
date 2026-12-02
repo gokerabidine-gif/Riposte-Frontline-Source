@@ -162,7 +162,7 @@ function armW(b, handK = 0) {
    th : 0 au sommet, π sous le menton ; ph : 0 devant (-z), π/2 à droite */
 function headPt(th, ph, out, grow = 0) {
   const sx = Math.sin(th) * Math.sin(ph), sy = Math.cos(th), sz = -Math.sin(th) * Math.cos(ph);
-  let x = sx * 0.075, y = sy * (sy > 0 ? 0.117 : 0.122), z = sz * (sz < 0 ? 0.097 : 0.104) + 0.006;
+  let x = sx * 0.083, y = sy * (sy > 0 ? 0.114 : 0.119), z = sz * (sz < 0 ? 0.097 : 0.104) + 0.006;
   const front = Math.max(0, -sz), back = Math.max(0, sz);
   const jw = smoothstep(-0.015, -0.085, y);
   x *= 1 - 0.24 * jw - 0.1 * smoothstep(-0.07, -0.115, y) * front; z += 0.006 * jw * front;
@@ -313,7 +313,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
     // Coiffe courte et queue-de-cheval, liée à l'os de tête (aucun poids inventé ni changement du squelette).
     const HAIR = new THREE.Color(0x251a16), tile = GEAR_TILE.poly;
     skinSurf(B, hi ? 32 : 14, hi ? 14 : 6, (u, v, o) => {
-      const ph = (u - 0.5) * TAU, th = 0.025 + v * 0.76 + 0.075 * Math.max(0, Math.cos(ph)) * smoothstep(0.35, 0.95, v);
+      const ph = (u - 0.5) * TAU, th = 0.025 + v * 0.88 + 0.09 * Math.max(0, Math.cos(ph)) * smoothstep(0.35, 0.95, v);
       headPt(th, ph, hv, 0.002).applyMatrix4(hm);
       o.x = hv.x; o.y = hv.y; o.z = hv.z; o.w = SB.HEA; o.col = HAIR; o.U = tile[0]; o.V = tile[1];
     }, { out: true });
