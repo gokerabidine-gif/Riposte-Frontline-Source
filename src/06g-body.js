@@ -328,7 +328,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
    à bout renforcé, laçage du cou-de-pied au haut de la tige, semelle épaisse à talon et cambrure, qui déborde de l'empeigne.
    Pointure 44 : 31 cm de long, 11,5 cm de large. Repère du pied : origine à la cheville, -z vers la pointe, sol à y = -0,075. */
 function soldierBoots(B, skin, hi) {
-  const R = soldierRest(), M = R.mats, P = skinGear(skin);
+  const R = soldierRest(), M = R.mats, P = skinGear(skin), civilian = skin === 'female';
   const BOOT = P.boot, SOLE = P.sole, LACE = P.boot.clone().multiplyScalar(0.5), TOE = P.boot.clone().multiplyScalar(0.8), COLLAR = P.boot.clone().multiplyScalar(0.7);
   for (const sx of [-1, 1]) {
     const b = SIDE_B(sx), fm = M[b.ft], fi = fm.clone().invert(), X = new V3(1, 0, 0).transformDirection(fm);
@@ -346,6 +346,8 @@ function soldierBoots(B, skin, hi) {
       col: (a, k, p, s) => (lace(s.z) && Math.sin(a) > 0.92 ? LACE : s.z < -0.15 ? TOE : BOOT),
       uv: (u, v, s, px, py) => atlasUV('leath', 0.5 + px / 0.2, (s.z + 0.22) / 0.32),
     });
+    // La chaussure civile reste basse : empeigne et semelle uniquement, sans tige ni laçage militaire.
+    if (!civilian) {
     // tige : de la cheville au col, aussi large que la jambe de pantalon qu'elle contient ; elle suit la jambe en haut et
     // le pied en bas (la botte plie à la cheville) ; col rembourré, languette et laçage sur le devant
     const shS = []; for (let i = 0; i <= 8; i++) { const y = -0.035 + i * 0.0225; shS.push({ y, w: 0.05 + 0.004 * smoothstep(-0.035, 0.1, y), f: 0.055 - 0.003 * smoothstep(0.0, 0.1, y), bk: 0.053, z: 0.012 - 0.01 * smoothstep(-0.035, 0.145, y) }); }
@@ -370,6 +372,7 @@ function soldierBoots(B, skin, hi) {
         }
         gBand(B, pts.map((p) => p.applyMatrix4(fm)), 0.0045, 0.003, (p) => (loc(p).y < 0.008 ? new V3(0, 1, 0) : new V3(0, 0.25, -1)).transformDirection(fm), shW, LACE, null, 3);
       }
+    }
     }
     // semelle : plus large que l'empeigne, talon marqué, cambrure relevée sous la voûte, crampons sur la tranche
     const SS = [[0.088, 0.037], [0.065, 0.049], [0.03, 0.053], [-0.01, 0.052], [-0.05, 0.056], [-0.09, 0.06], [-0.13, 0.061], [-0.165, 0.057], [-0.198, 0.046], [-0.218, 0.031]];
