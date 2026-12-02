@@ -313,7 +313,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
     // Coiffe courte et queue-de-cheval, liée à l'os de tête (aucun poids inventé ni changement du squelette).
     const HAIR = new THREE.Color(0x251a16), tile = GEAR_TILE.poly;
     skinSurf(B, hi ? 32 : 14, hi ? 14 : 6, (u, v, o) => {
-      const ph = (u - 0.5) * TAU, th = 0.025 + v * 0.88 + 0.09 * Math.max(0, Math.cos(ph)) * smoothstep(0.35, 0.95, v);
+      const ph = (u - 0.5) * TAU, th = 0.02 + v * 0.78 + 0.065 * Math.max(0, Math.cos(ph)) * smoothstep(0.35, 0.95, v) + 0.018 * Math.sin(ph * 3 + 0.4) * smoothstep(0.35, 0.9, v);
       headPt(th, ph, hv, 0.002).applyMatrix4(hm);
       o.x = hv.x; o.y = hv.y; o.z = hv.z; o.w = SB.HEA; o.col = HAIR; o.U = tile[0]; o.V = tile[1];
     }, { out: true });
