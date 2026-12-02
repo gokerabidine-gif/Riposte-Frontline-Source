@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TENUES (skins) : quatre tenues de soldat, d'après les illustrations du propriétaire. Le joueur choisit la sienne, quelle
+   TENUES (skins) : quatre tenues de soldat et une opératrice, d'après les illustrations du propriétaire. Le joueur choisit la sienne, quelle
    que soit l'arme de sa classe (Settings.skin, menu Tenues et pause) ; un bot porte celle de la famille de son arme
    (fusil d'assaut et pistolet : Assaut ; pistolet-mitrailleur : Commando ; précision : Ghillie ; pompe : Brèche).
    - Assaut : camouflage anguleux sable et olive, gilet coyote, casque camouflé, demi-masque gris, verres ambrés, antenne.
@@ -63,7 +63,7 @@ SKINS.female = {
   sym: 'F',
   camo: { ...SKINS.assault.camo, base: '#77765e', soft: ['#89866a', '#68694f', '#77765b'], mid: ['#9b8d70', '#555847', '#424638'], n: [55, 45, 32], branch: ['#34372c'], hi: '#c4b89c' },
   gear: { ...SKINS.assault.gear, vest: '#85765a', pouch: '#918064' },
-  parts: { ...SKINS.assault.parts },
+  parts: { ...SKINS.assault.parts, helmet: false, mask: false, glasses: false, antenna: false, face: true },
   tone: [[1.08, 1.07, 1.03], [0.46, 0.46, 0.49]],
 };
 /* Couleurs (sRGB) des bandes de reconnaissance : celles de l'interface (--ally, --enemy dans shell.html) */
