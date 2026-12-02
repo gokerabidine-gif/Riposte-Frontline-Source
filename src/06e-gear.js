@@ -169,32 +169,56 @@ function drawCamo(g, skin, W, phys, ks = 1) {
 }
 /* Tête (zone face) en projection cylindrique : s fait le tour de la tête (0,5 devant, 0 et 1 derrière), t descend du
    sommet (0) au menton (1). Peau, barbe de quelques jours, sourcils, lèvres, cheveux ras sur le crâne et la nuque. */
-function drawFace(g, x0, y0, S) {
+function drawFace(g, x0, y0, S, feminine = false) {
   const R = mulberry32(71), im = g.getImageData(x0, y0, S, S), d = im.data, N = noise2(21);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = (y * S + x) * 4, u = x / S - 0.5, v = y / S, au = Math.abs(u);
     let r = 176, gg = 132, b = 101;
-    // joues et nez plus rouges
-    const cheek = Math.exp(-(((au - 0.085) / 0.04) ** 2 + ((v - 0.56) / 0.07) ** 2)), nose = Math.exp(-((u / 0.022) ** 2 + ((v - 0.56) / 0.07) ** 2));
+    const cheek = Math.exp(-(((au - 0.085) / 0.04) ** 2 + ((v - 0.56) / 0.07) ** 2));
+    const nose = Math.exp(-((u / 0.022) ** 2 + ((v - 0.56) / 0.07) ** 2));
     r += 18 * cheek + 14 * nose; gg -= 5 * cheek; b -= 5 * cheek;
-    // barbe courte : mâchoire et moustache, bord irrégulier
     const nz = N(x / S * 14, y / S * 14) * 0.08;
-    const jaw = smoothstep(0.64, 0.72, v + nz - au * 0.25) * (1 - smoothstep(0.22, 0.27, au + nz));
-    const must = Math.exp(-((u / 0.05) ** 2 + ((v - 0.675) / 0.018) ** 2));
-    const lips = Math.exp(-((u / 0.03) ** 2 + ((v - 0.715) / 0.014) ** 2));
-    const beard = clamp(Math.max(jaw, must) * (0.6 + 0.4 * R()) * (1 - lips * 0.95), 0, 1);
-    r = lerp(r, 58, beard * 0.85); gg = lerp(gg, 44, beard * 0.85); b = lerp(b, 34, beard * 0.85);
-    r = lerp(r, 148, lips * 0.65); gg = lerp(gg, 88, lips * 0.65); b = lerp(b, 80, lips * 0.65);
-    // sourcils
+    if (!feminine) {
+      const jaw = smoothstep(0.64, 0.72, v + nz - au * 0.25) * (1 - smoothstep(0.22, 0.27, au + nz));
+      const must = Math.exp(-((u / 0.05) ** 2 + ((v - 0.675) / 0.018) ** 2));
+      const lips = Math.exp(-((u / 0.03) ** 2 + ((v - 0.715) / 0.014) ** 2));
+      const beard = clamp(Math.max(jaw, must) * (0.6 + 0.4 * R()) * (1 - lips * 0.95), 0, 1);
+      r = lerp(r, 58, beard * 0.85); gg = lerp(gg, 44, beard * 0.85); b = lerp(b, 34, beard * 0.85);
+      r = lerp(r, 148, lips * 0.65); gg = lerp(gg, 88, lips * 0.65); b = lerp(b, 80, lips * 0.65);
+    } else {
+      const lips = Math.exp(-((u / 0.032) ** 2 + ((v - 0.705) / 0.014) ** 2));
+      r = lerp(r, 174, lips * 0.72); gg = lerp(gg, 91, lips * 0.58); b = lerp(b, 105, lips * 0.52);
+      const underEye = Math.exp(-(((au - 0.073) / 0.034) ** 2 + ((v - 0.435) / 0.018) ** 2));
+      r = lerp(r, 115, underEye * 0.18); gg = lerp(gg, 78, underEye * 0.15); b = lerp(b, 68, underEye * 0.12);
+    }
     const brow = Math.exp(-(((au - 0.045) / 0.026) ** 2 + ((v - 0.36 + au * 0.25) / 0.012) ** 2));
-    r = lerp(r, 52, brow * 0.9); gg = lerp(gg, 40, brow * 0.9); b = lerp(b, 31, brow * 0.9);
-    // cheveux ras : crâne, tempes et nuque
+    r = lerp(r, feminine ? 68 : 52, brow * 0.9);
+    gg = lerp(gg, feminine ? 45 : 40, brow * 0.9);
+    b = lerp(b, feminine ? 37 : 31, brow * 0.9);
     const hair = Math.max(smoothstep(0.31, 0.27, v + nz * 0.5 - au * 0.08), smoothstep(0.17, 0.2, au + nz) * smoothstep(0.66, 0.6, v + nz) * smoothstep(0.26, 0.3, au + nz * 0.5 + (0.6 - v) * 0.15));
     r = lerp(r, 44, hair * 0.88); gg = lerp(gg, 34, hair * 0.88); b = lerp(b, 27, hair * 0.88);
     const n = N(x / S * 60, y / S * 60) * 14 + (R() - 0.5) * 6;
     d[i] = clamp(r + n, 0, 255); d[i + 1] = clamp(gg + n, 0, 255); d[i + 2] = clamp(b + n, 0, 255); d[i + 3] = 255;
   }
   g.putImageData(im, x0, y0);
+  if (feminine) {
+    const eye = (cx) => {
+      const ex = x0 + (0.5 + cx) * S, ey = y0 + 0.425 * S;
+      g.save();
+      g.fillStyle = 'rgba(78,48,39,0.95)';
+      g.beginPath(); g.ellipse(ex, ey, S * 0.037, S * 0.016, 0, 0, TAU); g.fill();
+      g.fillStyle = '#f0dfcf';
+      g.beginPath(); g.ellipse(ex, ey - S * 0.001, S * 0.030, S * 0.010, 0, 0, TAU); g.fill();
+      g.fillStyle = '#654332';
+      g.beginPath(); g.ellipse(ex, ey, S * 0.010, S * 0.010, 0, 0, TAU); g.fill();
+      g.fillStyle = '#171719';
+      g.beginPath(); g.arc(ex, ey, S * 0.005, 0, TAU); g.fill();
+      g.fillStyle = '#fff4e9';
+      g.beginPath(); g.arc(ex - S * 0.003, ey - S * 0.004, S * 0.0025, 0, TAU); g.fill();
+      g.restore();
+    };
+    eye(-0.073); eye(0.073);
+  }
 }
 /* Scans de tissu (Poly Haven, CC0 : tools/build_tenues.py), livrés dans le socle de la page (build.py) : une toile, un tricot et un
    cuir. Ils donnent aux zones toile, gant et cuir de l'atlas le relief et la rugosité d'un vrai tissu, et les nuances de sa teinte, à la
@@ -331,7 +355,7 @@ function gearAlbedo(skin, fp) {
   g.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 0; y < Wb[3]; y += 38) for (let x = 0; x < Wb[2]; x += 38) g.fillRect(Wb[0] + x, Wb[1] + y + 2, 3, 21);
   // visage dessiné sur sa propre petite toile (lire les pixels de la grande toile forcerait tout son rendu différé)
   const fc = document.createElement('canvas'); fc.width = fc.height = ATLAS_R.face[2];
-  drawFace(fc.getContext('2d', { willReadFrequently: true }), 0, 0, ATLAS_R.face[2]); g.drawImage(fc, ATLAS_R.face[0], ATLAS_R.face[1]);
+  drawFace(fc.getContext('2d', { willReadFrequently: true }), 0, 0, ATLAS_R.face[2], skin === 'female'); g.drawImage(fc, ATLAS_R.face[0], ATLAS_R.face[1]);
   // caoutchouc : gris neutre
   const M = ATLAS_R.misc; g.fillStyle = '#d8d8d8'; g.fillRect(M[0], M[1], M[2], M[3]);
   // emblème de la tenue (cape, pans), dessiné sur sa propre toile ; blanc sinon
