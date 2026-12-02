@@ -196,6 +196,7 @@ const SOLDIER_SHIRT = [[1.0, 0.145, 0.094, 0.102, 0.0], [1.07, 0.138, 0.098, 0.0
 /* Corps de base : jambes, bassin et torse, bras, gants et mains, cou, tête (visage ou cagoule) */
 function soldierBase(B, skin, hi, mark = () => {}) {
   const R = soldierRest(), J = R.J, M = R.mats, P = skinGear(skin), Pp = SKINS[skin].parts, C = (h) => new THREE.Color(h);
+  const feminine = skin === 'female';
   const X = new V3(1, 0, 0), Y = new V3(0, 1, 0), AX = new V3(0, 0, -1), WH = C(0xffffff), SEAMC = new THREE.Color(0.7, 0.7, 0.7);
   const rs = hi ? 1 : 0.5;
   // ---- jambes de pantalon : cuisse ample, genou, mollet ; le bas est rentré dans les rangers et bouffe par-dessus le col
@@ -206,7 +207,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
     const prof = [[-0.09, 0.096, 0.098, 0.097], [-0.03, 0.096, 0.1, 0.096], [0.03, 0.093, 0.1, 0.092], [0.1, 0.089, 0.092, 0.087], [0.18, 0.083, 0.084, 0.08], [0.26, 0.075, 0.074, 0.072],
       [0.33, 0.066, 0.064, 0.064], [0.39, 0.06, 0.058, 0.058], [0.43, 0.063, 0.056, 0.057], [0.47, 0.059, 0.062, 0.057], [0.53, 0.057, 0.07, 0.059], [0.58, 0.054, 0.066, 0.056], [0.625, 0.053, 0.059, 0.054],
       [0.66, 0.065, 0.068, 0.066], [0.68, 0.068, 0.069, 0.069], [0.698, 0.069, 0.07, 0.07], [0.712, 0.067, 0.068, 0.068], [0.722, 0.062, 0.063, 0.063], [0.73, 0.052, 0.053, 0.052], [0.75, 0.047, 0.048, 0.047]];
-    skinSweep(B, [{ M: M[b.th], L: SD.thigh }, { M: M[b.sh], L: SD.shin }], [0.05], AX, X, Y, prof.map(([d, f, bk, s]) => ({ d, r: [f, bk, s, s], n: 2.15 })), Math.round(22 * rs) + 2, {
+    skinSweep(B, [{ M: M[b.th], L: SD.thigh }, { M: M[b.sh], L: SD.shin }], [0.05], AX, X, Y, prof.map(([d, f, bk, s]) => { const k = feminine ? 0.94 : 1; return { d, r: [f * k, bk * k, s * k, s * k], n: 2.15 }; }), Math.round(22 * rs) + 2, {
       a0: sx > 0 ? Math.PI / 2 : -Math.PI / 2, // couture intérieure
       w: legW(b),
       bump: (a, k, s) => {
@@ -226,7 +227,13 @@ function soldierBase(B, skin, hi, mark = () => {}) {
   // ---- bassin (pantalon) : du creux de l'entrejambe à la taille
   const torsoRing = (tab, y0, y1, uvK, o) => {
     const rows = tab.filter((r) => r[0] >= y0 - 1e-6 && r[0] <= y1 + 1e-6), nr = rows.length;
-    const S = rows.map(([y, w, f, bk, zc]) => ({ c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 2.4, v: y }));
+    const S = rows.map(([y, w, f, bk, zc]) => {
+      if (!feminine) return { c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 2.4, v: y };
+      const hip = 1 + 0.12 * smoothstep(0.86, 0.96, y) * (1 - smoothstep(0.99, 1.045, y));
+      const waist = 1 - 0.14 * Math.exp(-(((y - 1.055) / 0.045) ** 2));
+      const bust = 0.018 * Math.exp(-(((y - 1.265) / 0.075) ** 2));
+      return { c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w * hip * waist, w * hip * waist, f + bust, bk + bust * 0.3], n: 2.4, v: y };
+    });
     return skinLoft(B, S, Math.round(34 * rs) + 4, Object.assign({ wp: (p) => torsoW(p), uv: (u, v) => atlasUV('camo', 0.02 + u * 0.95, (v - y0) / 0.75 + uvK) }, o));
   };
   const PANTS = [[0.855, 0.1, 0.07, 0.078, 0.012], [0.885, 0.15, 0.092, 0.108, 0.01], [0.93, 0.163, 0.1, 0.114, 0.006], [0.98, 0.16, 0.098, 0.112, 0.002], [1.02, 0.15, 0.096, 0.104, 0.0], [1.06, 0.146, 0.096, 0.1, 0.0]]; // (fessiers en arrière, taille qui se resserre)
