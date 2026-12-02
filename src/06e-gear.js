@@ -206,18 +206,18 @@ function drawFace(g, x0, y0, S, feminine = false) {
       const ex = x0 + (0.5 + cx) * S, ey = y0 + 0.425 * S;
       g.save();
       g.fillStyle = 'rgba(78,48,39,0.95)';
-      g.beginPath(); g.ellipse(ex, ey, S * 0.041, S * 0.020, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(ex, ey, S * 0.029, S * 0.012, 0, 0, TAU); g.fill();
       g.fillStyle = '#f0dfcf';
-      g.beginPath(); g.ellipse(ex, ey - S * 0.001, S * 0.034, S * 0.014, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(ex, ey - S * 0.001, S * 0.024, S * 0.009, 0, 0, TAU); g.fill();
       g.fillStyle = '#654332';
-      g.beginPath(); g.ellipse(ex, ey, S * 0.011, S * 0.012, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(ex, ey, S * 0.008, S * 0.009, 0, 0, TAU); g.fill();
       g.fillStyle = '#171719';
-      g.beginPath(); g.arc(ex, ey, S * 0.005, 0, TAU); g.fill();
+      g.beginPath(); g.arc(ex, ey, S * 0.004, 0, TAU); g.fill();
       g.fillStyle = '#fff4e9';
       g.beginPath(); g.arc(ex - S * 0.003, ey - S * 0.004, S * 0.0025, 0, TAU); g.fill();
       g.restore();
     };
-    eye(-0.073); eye(0.073);
+    eye(-0.062); eye(0.062);
   }
 }
 /* Scans de tissu (Poly Haven, CC0 : tools/build_tenues.py), livrés dans le socle de la page (build.py) : une toile, un tricot et un
