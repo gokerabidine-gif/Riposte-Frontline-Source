@@ -205,7 +205,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
   for (const sx of [-1, 1]) {
     const b = SIDE_B(sx), rnd = mulberry32(sx > 0 ? 21 : 22), ph = [rnd() * 6, rnd() * 6, rnd() * 6];
     // cuisse forte en haut (quadriceps devant, ischios derrière) qui s'affine vers le genou, rotule, mollet, bas de jambe fin jusqu'au bourrelet
-    const prof = [[-0.09, 0.096, 0.098, 0.097], [-0.03, 0.096, 0.1, 0.096], [0.03, 0.093, 0.1, 0.092], [0.1, 0.089, 0.092, 0.087], [0.18, 0.083, 0.084, 0.08], [0.26, 0.075, 0.074, 0.072],
+    const prof = [[-0.09, 0.096, 0.098, 0.097], [-0.03, 0.096, 0.1, 0.096], [0.03, 0.093, 0.1, 0.092], [0.1, 0.089, 0.092, 0.087], [0.18, 0.083, 0.084, 0.08], [0.239, 0.0771, 0.0766, 0.0741], [0.241, 0.0769, 0.0764, 0.0738], [0.26, 0.075, 0.074, 0.072],
       [0.33, 0.066, 0.064, 0.064], [0.39, 0.06, 0.058, 0.058], [0.43, 0.063, 0.056, 0.057], [0.47, 0.059, 0.062, 0.057], [0.53, 0.057, 0.07, 0.059], [0.58, 0.054, 0.066, 0.056], [0.625, 0.053, 0.059, 0.054],
       [0.66, 0.065, 0.068, 0.066], [0.68, 0.068, 0.069, 0.069], [0.698, 0.069, 0.07, 0.07], [0.712, 0.067, 0.068, 0.068], [0.722, 0.062, 0.063, 0.063], [0.73, 0.052, 0.053, 0.052], [0.75, 0.047, 0.048, 0.047]];
     skinSweep(B, [{ M: M[b.th], L: SD.thigh }, { M: M[b.sh], L: SD.shin }], [0.05], AX, X, Y, prof.map(([d, f, bk, s]) => { const k = feminine ? 0.94 : 1; return { d, r: [f * k, bk * k, s * k, s * k], n: 2.15 }; }), Math.round(22 * rs) + 2, {
@@ -222,7 +222,7 @@ function soldierBase(B, skin, hi, mark = () => {}) {
       },
       // Short civil denim ends high on the thigh; the lower leg remains uncovered.
       col: (a, k, p, s) => feminine ? (s.v > 0.24 ? BARE_SKIN : DENIM) : (Math.abs(Math.sin(a) * -sx - 1) < 0.02 ? SEAMC : WH),
-      uv: (u, v) => feminine ? (v > 0.25 ? GEAR_TILE.skin : GEAR_TILE.poly) : atlasUV('camo', 0.04 + u * 0.8, (v + 0.1) / 0.9),
+      uv: (u, v) => feminine ? (v > 0.24 ? GEAR_TILE.skin : GEAR_TILE.poly) : atlasUV('camo', 0.04 + u * 0.8, (v + 0.1) / 0.9),
     });
   }
   mark('jambes');
