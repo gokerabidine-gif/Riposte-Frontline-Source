@@ -11,7 +11,7 @@
   const _womanSoldierGeometry = soldierGeometry;
   const _womanSoldierMaterial = soldierMaterial;
   const _womanSoldierPrebuild = soldierPrebuild;
-  const WOMAN_FILE = '/woman-base-character.glb';
+  const WOMAN_FILE = 'woman-base-character.glb';
   const WOMAN_GEO = { hi: null, lo: null };
   const WOMAN_PLACEHOLDERS = { hi: null, lo: null };
   const WOMAN_MATS = {};
@@ -147,7 +147,7 @@
   }
   function womanMaterial(key) {
     if (!WOMAN_MATS[key]) {
-      const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
+      const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, envMapIntensity: 0.7 });
       m.userData.skU = { tag: { value: new THREE.Color(1, 1, 1) }, glow: { value: 0 }, neon: { value: 0 } };
       WOMAN_MATS[key] = m;
       womanLoad();
@@ -160,7 +160,10 @@
     return skin === 'woman' ? womanPlaceholder(lod) : _womanSoldierGeometry(skin, lod);
   };
   soldierMaterial = function (skin, rel) {
-    return skin === 'woman' ? womanMaterial('tp' + rel) : _womanSoldierMaterial(skin, rel);
+    if (skin !== 'woman') return _womanSoldierMaterial(skin, rel);
+    const m = womanMaterial('tp' + rel);
+    skinTone(skin, rel, m.color);
+    return m;
   };
   soldierPrebuild = function () {
     const i = SKIN_IDS.indexOf('woman');
