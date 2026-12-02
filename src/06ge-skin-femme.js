@@ -31,13 +31,15 @@
     return WOMAN_PLACEHOLDERS[lod];
   }
 
-  // Scalar segment distance avoids millions of temporary Vector3 allocations on mobile.
-  function womanSegmentDistance(x, y, z, a, b) {
+  // Scalar segment distance avoids millions of temporary Vector3/object allocations on mobile.
+  const WOMAN_SEG_A = { t: 0, distance: 0 }, WOMAN_SEG_B = { t: 0, distance: 0 };
+  function womanSegmentDistance(x, y, z, a, b, out) {
     const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
     const len2 = dx * dx + dy * dy + dz * dz;
-    if (len2 < 1e-12) return { t: 0, distance: Math.hypot(x - a.x, y - a.y, z - a.z) };
+    if (len2 < 1e-12) { out.t = 0; out.distance = Math.hypot(x - a.x, y - a.y, z - a.z); return out; }
     const t = clamp(((x - a.x) * dx + (y - a.y) * dy + (z - a.z) * dz) / len2, 0, 1);
-    return { t, distance: Math.hypot(x - a.x - dx * t, y - a.y - dy * t, z - a.z - dz * t) };
+    out.t = t; out.distance = Math.hypot(x - a.x - dx * t, y - a.y - dy * t, z - a.z - dz * t);
+    return out;
   }
 
   function womanWeights(x, y, z, R) {
@@ -51,13 +53,13 @@
     let best = null;
     if (y < 1.05 && Math.abs(x) > 0.035 && Math.abs(x) < 0.24) {
       const hip = R.J[side.jHi], knee = R.J[side.jKn], foot = R.J[side.jFt];
-      const a = womanSegmentDistance(x, y, z, hip, knee), b = womanSegmentDistance(x, y, z, knee, foot);
+      const a = womanSegmentDistance(x, y, z, hip, knee, WOMAN_SEG_A), b = womanSegmentDistance(x, y, z, knee, foot, WOMAN_SEG_B);
       best = { kind: 'leg', distance: Math.min(a.distance, b.distance),
         d: a.distance < b.distance ? a.t * hip.distanceTo(knee) : SD.thigh + b.t * knee.distanceTo(foot) };
     }
     if (Math.abs(x) > 0.13 && y > 0.72 && y < 1.49) {
       const sh = R.J[side.jSh], el = R.J[side.jEl], hand = R.J[side.jHa];
-      const a = womanSegmentDistance(x, y, z, sh, el), b = womanSegmentDistance(x, y, z, el, hand);
+      const a = womanSegmentDistance(x, y, z, sh, el, WOMAN_SEG_A), b = womanSegmentDistance(x, y, z, el, hand, WOMAN_SEG_B);
       const arm = { kind: 'arm', distance: Math.min(a.distance, b.distance),
         d: a.distance < b.distance ? a.t * sh.distanceTo(el) : SD.ua + b.t * el.distanceTo(hand) };
       if (!best || arm.distance < best.distance) best = arm;
