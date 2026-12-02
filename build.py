@@ -132,8 +132,33 @@ for f in sorted(glob.glob("assets/maps/*.webp")):
 for f in glob.glob("dist/maps/*.webp"):
     if "maps/"+os.path.basename(f) not in art.values(): os.remove(f)
 print("illustrations des cartes :",", ".join(f"{k} ({os.path.getsize('dist/'+v)//1024} Ko)" for k,v in art.items()) or "aucune")
-# Modèle GLB de la tenue femme : servi à part, chargé uniquement si cette tenue est sélectionnée.
-shutil.copy2('woman-base-character.glb', 'dist/woman-base-character.glb')
+# Modèle GLB de la tenue femme : vérifier le conteneur et les attributs requis avant de le publier.
+woman_src = 'woman-base-character.glb'
+with open(woman_src, 'rb') as woman_file:
+    woman_bytes = woman_file.read()
+if len(woman_bytes) < 20:
+    raise SystemExit(woman_src + " : fichier GLB trop court")
+woman_magic, woman_version, woman_length = struct.unpack_from('<III', woman_bytes, 0)
+woman_json_len = struct.unpack_from('<I', woman_bytes, 12)[0]
+if woman_magic != 0x46546C67 or woman_version != 2 or woman_length != len(woman_bytes):
+    raise SystemExit(woman_src + " : en-tête GLB v2 invalide")
+if 20 + woman_json_len + 8 > len(woman_bytes):
+    raise SystemExit(woman_src + " : chunk JSON tronqué")
+try:
+    woman_gltf = json.loads(woman_bytes[20:20 + woman_json_len].decode('utf-8'))
+    woman_primitive = woman_gltf['meshes'][0]['primitives'][0]
+    woman_attrs = woman_primitive['attributes']
+    for woman_attr in ('POSITION', 'NORMAL', 'TEXCOORD_0'):
+        if woman_attr not in woman_attrs:
+            raise ValueError("attribut absent : " + woman_attr)
+    if 'indices' not in woman_primitive:
+        raise ValueError("indices absents")
+except (KeyError, IndexError, TypeError, ValueError, UnicodeDecodeError) as woman_error:
+    raise SystemExit(woman_src + " : modèle inutilisable : " + str(woman_error))
+# Copie dans dist : le chargement du jeu utilise une URL relative à la page.
+shutil.copy2(woman_src, 'dist/woman-base-character.glb')
+if os.path.getsize('dist/woman-base-character.glb') != len(woman_bytes):
+    raise SystemExit("copie du modèle GLB incomplète")
 # Dictionnaire anglais (i18n/en.txt, voir src/00-i18n.js) : clé française, traduction
 en_dict,en_errs=i18n.load_en()
 if en_errs: raise SystemExit("i18n/en.txt :\n  "+"\n  ".join(en_errs))
