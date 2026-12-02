@@ -108,14 +108,21 @@
       const pos = womanAccessor(gltf, bin, attrs.POSITION), nor = womanAccessor(gltf, bin, attrs.NORMAL), uv = womanAccessor(gltf, bin, attrs.TEXCOORD_0);
       // Apply the mesh node's full local transform (matrix or TRS), not only translation/scale.
       // This also rotates normals correctly when the authoring scene is not axis-aligned.
-      const node = (gltf.nodes || []).find(n => n.mesh === 0) || {};
-      const nodeMatrix = node.matrix
-        ? new THREE.Matrix4().fromArray(node.matrix)
+      const nodes = gltf.nodes || [], meshNode = nodes.findIndex(n => n.mesh === 0);
+      const localMatrix = n => n.matrix
+        ? new THREE.Matrix4().fromArray(n.matrix)
         : new THREE.Matrix4().compose(
-            new V3(...(node.translation || [0, 0, 0])),
-            new THREE.Quaternion(...(node.rotation || [0, 0, 0, 1])),
-            new V3(...(node.scale || [1, 1, 1]))
+            new V3(...(n.translation || [0, 0, 0])),
+            new THREE.Quaternion(...(n.rotation || [0, 0, 0, 1])),
+            new V3(...(n.scale || [1, 1, 1]))
           );
+      // Include parent transforms too: GLB exporters often place the mesh below a scaled/rotated scene node.
+      const parents = new Map();
+      nodes.forEach((n, i) => (n.children || []).forEach(child => parents.set(child, i)));
+      const chain = [];
+      for (let i = meshNode; i >= 0; i = parents.has(i) ? parents.get(i) : -1) chain.push(i);
+      const nodeMatrix = new THREE.Matrix4();
+      for (let i = chain.length - 1; i >= 0; i--) nodeMatrix.multiply(localMatrix(nodes[chain[i]]));
       const normalMatrix = new THREE.Matrix3().getNormalMatrix(nodeMatrix);
       const point = new V3(), normal = new V3();
       for (let i = 0; i < pos.count; i++) {
