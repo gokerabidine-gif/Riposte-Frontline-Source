@@ -1,0 +1,32 @@
+name: Validate woman character integration
+
+on:
+  push:
+    branches:
+      - feature/woman-character-skin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build game and validate GLB asset
+        run: python3 build.py
+      - name: Confirm generated game and character asset
+        run: |
+          test -s dist/riposte-frontline.html
+          test -s dist/woman-base-character.glb
+          cmp woman-base-character.glb dist/woman-base-character.glb
