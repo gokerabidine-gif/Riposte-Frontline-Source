@@ -36,7 +36,7 @@ const out = process.argv[2] || path.join(HERE, 'shots');
   const views = [
     ['face', [0, 1.5, 2.9], [0, 1.25, 0], 38, Math.PI], ['dos', [0, 1.35, 6.2 * far], [0, 1.0, 0], 50, 0], ['profil', [0, 1.35, 6.2 * far], [0, 1.0, 0], 50, Math.PI / 2],
     ['pres-1', [0, 1.5, 2.6], [0, 1.25, 0], 42, Math.PI], ['pres-2', [0, 1.5, 2.6], [0, 1.25, 0], 42, Math.PI],
-    ['tetes', [-0.55, 1.72, 1.1], [-0.55, 1.6, 0], 40, Math.PI], ['loin', [2.5, 1.7, -24], [0, 1.0, 0], 62, 0.15],
+    ['tetes', [0, 1.72, 1.1], [0, 1.6, 0], 40, Math.PI], ['loin', [2.5, 1.7, -24], [0, 1.0, 0], 62, 0.15],
   ];
   for (const [name, c, t, fov, yaw] of views.filter((v) => !process.env.VUES || process.env.VUES.split(',').includes(v[0]))) {
     await page.evaluate(([c, t, fov, yaw, S]) => {
