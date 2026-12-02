@@ -17,13 +17,16 @@ const out = process.argv[2] || path.join(HERE, 'shots');
     for (const e of entities) if (e.model) e.model.root.visible = false;
     window.__T = [];
     let i = 0;
-    const skins = list === 'defi' ? SKIN_DEFI : list ? list.split(',') : SKIN_IDS, n = skins.length * 2;
-    for (const s of skins) for (const rel of [0, 1]) {
+    const skins = list === 'defi' ? SKIN_DEFI : list ? list.split(',') : SKIN_IDS;
+    const entries = skins.flatMap((s) => (s === 'female' ? [0] : [0, 1]).map((rel) => ({ s, rel })));
+    const n = entries.length;
+    for (const { s, rel } of entries) {
       const M = makeSoldier(s, rel, { assault: 'm4', smg: 'mp5', sniper: 'l96', shotgun: 'm1014', female: 'm4', nomad: 'm1014', tempest: 'l96', verdant: 'l96', raptor: 'mp5', void: 'm4', gilet: 'm4' }[s]);
       const e = { model: M, pos: new V3(x0 - (n - 1) * 0.55 + i * 1.1, y0, z0), vel: new V3(), yaw: 0, pitch: 0, alive: true, crouchAmt: 0, onGround: true, isPlayer: false, visible: false, target: null, lastShotT: -9, lastSeenT: -99, arms: { adsW: 0 }, recoil: 0 };
       setSoldierLod(M, true); __T.push(e); i++;
     }
     window.__n = n;
+    window.__femaleCheck = __T.filter((e) => e.model.lod && e.model.lod.skin === 'female').length;
     // (ces soldats ne sont pas des entités : leur tissu simulé, 06gb-tissu.js, est calculé ici)
     window.__pose = (yaw) => { for (const e of __T) { e.yaw = yaw; for (let k = 0; k < 30; k++) { animSoldier(e, 1 / 30); if (e.model.cloth) clothSimulate(e.model, e.model.cloth, 1 / 30); } } };
     __pose(Math.PI);
@@ -31,8 +34,8 @@ const out = process.argv[2] || path.join(HERE, 'shots');
   }, [(process.env.XZ || '0,30').split(',').map(Number), process.env.TENUES || '']);
   const far = Math.max(1, (await page.evaluate(() => __n)) / 8); // une rangée plus longue que huit soldats : les vues d'ensemble reculent
   const views = [
-    ['face', [0, 1.35, 6.2 * far], [0, 1.0, 0], 50, Math.PI], ['dos', [0, 1.35, 6.2 * far], [0, 1.0, 0], 50, 0], ['profil', [0, 1.35, 6.2 * far], [0, 1.0, 0], 50, Math.PI / 2],
-    ['pres-1', [-2.2, 1.5, 2.6], [-2.2, 1.25, 0], 45, Math.PI], ['pres-2', [2.2, 1.5, 2.6], [2.2, 1.25, 0], 45, Math.PI],
+    ['face', [0, 1.5, 2.9], [0, 1.25, 0], 38, Math.PI], ['dos', [0, 1.35, 6.2 * far], [0, 1.0, 0], 50, 0], ['profil', [0, 1.35, 6.2 * far], [0, 1.0, 0], 50, Math.PI / 2],
+    ['pres-1', [0, 1.5, 2.6], [0, 1.25, 0], 42, Math.PI], ['pres-2', [0, 1.5, 2.6], [0, 1.25, 0], 42, Math.PI],
     ['tetes', [-0.55, 1.72, 1.1], [-0.55, 1.6, 0], 40, Math.PI], ['loin', [2.5, 1.7, -24], [0, 1.0, 0], 62, 0.15],
   ];
   for (const [name, c, t, fov, yaw] of views.filter((v) => !process.env.VUES || process.env.VUES.split(',').includes(v[0]))) {
@@ -50,6 +53,9 @@ const out = process.argv[2] || path.join(HERE, 'shots');
       console.warn(`screenshot skipped ${name}: ${error.message}`);
     }
   }
+  const femaleCheck = await page.evaluate(() => window.__femaleCheck || 0);
+  console.log(`female models verified: ${femaleCheck}`);
+  if (femaleCheck !== 1) throw new Error(`Expected exactly one female model, found ${femaleCheck}`);
   if (logs.length) console.log(logs.slice(0, 30).join('\n'));
   await browser.close();
 })();
