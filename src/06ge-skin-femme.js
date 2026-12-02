@@ -127,10 +127,10 @@
       const nodeMatrix = new THREE.Matrix4();
       for (let i = chain.length - 1; i >= 0; i--) nodeMatrix.multiply(localMatrix(nodes[chain[i]]));
       const normalMatrix = new THREE.Matrix3().getNormalMatrix(nodeMatrix);
-      const point = new V3(), normal = new V3();
+      const point = new V3(), normalVec = new V3();
       for (let i = 0; i < pos.count; i++) {
         point.fromArray(pos.array, i * 3).applyMatrix4(nodeMatrix).toArray(pos.array, i * 3);
-        if (nor) normal.fromArray(nor.array, i * 3).applyMatrix3(normalMatrix).normalize().toArray(nor.array, i * 3);
+        if (nor) normalVec.fromArray(nor.array, i * 3).applyMatrix3(normalMatrix).normalize().toArray(nor.array, i * 3);
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos.array, 3));
