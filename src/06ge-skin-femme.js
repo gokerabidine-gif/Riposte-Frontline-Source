@@ -10,7 +10,6 @@
 
   const _womanSoldierGeometry = soldierGeometry;
   const _womanSoldierMaterial = soldierMaterial;
-  const _womanSkinPvMat = skinPvMat;
   const _womanSoldierPrebuild = soldierPrebuild;
   const WOMAN_FILE = '/woman-base-character.glb';
   const WOMAN_GEO = { hi: null, lo: null };
@@ -156,9 +155,6 @@
   };
   soldierMaterial = function (skin, rel) {
     return skin === 'woman' ? womanMaterial('tp' + rel) : _womanSoldierMaterial(skin, rel);
-  };
-  skinPvMat = function (skin) {
-    return skin === 'woman' ? womanMaterial('pv') : _womanSkinPvMat(skin);
   };
   soldierPrebuild = function () {
     const i = SKIN_IDS.indexOf('woman');
