@@ -9,7 +9,7 @@ const { openGame, HERE } = require('./common');
 const out = process.argv[2] || path.join(HERE, 'shots');
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const { browser, page, logs } = await openGame({ settings: { quality: process.env.Q || 'high', map: process.env.MAP || 'sable' }, page: process.env.PAGE });
+  const { browser, page, logs } = await openGame({ settings: { quality: process.env.Q || 'high', map: process.env.MAP || 'sable' }, page: process.env.PAGE, w: 960, h: 540 });
   await page.evaluate(() => { document.querySelectorAll('body > *:not(canvas)').forEach((e) => { e.style.display = 'none'; }); MATCH.state = 'capture'; });
   // rangée : chaque tenue en clair puis en sombre (même éclairage pour les deux), face à la caméra ; lieu dégagé de la carte
   const spot = await page.evaluate(([XZ, list]) => {
@@ -43,8 +43,12 @@ const out = process.argv[2] || path.join(HERE, 'shots');
     }, [c, t, fov, yaw, spot]);
     await page.evaluate(() => { const t = performance.now(); for (let k = 0; k < 3; k++) frame(t + k * 16); }); // la boucle d'images ne tourne pas d'elle-même sans affichage
     await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(out, `tenues-${name}.png`), timeout: 240000 });
-    console.log(name);
+    try {
+      await page.screenshot({ path: path.join(out, `tenues-${name}.png`), timeout: 60000, animations: 'disabled' });
+      console.log(`captured ${name}`);
+    } catch (error) {
+      console.warn(`screenshot skipped ${name}: ${error.message}`);
+    }
   }
   if (logs.length) console.log(logs.slice(0, 30).join('\n'));
   await browser.close();
