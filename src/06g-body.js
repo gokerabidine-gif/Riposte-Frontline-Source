@@ -337,7 +337,7 @@ function soldierBoots(B, skin, hi) {
     // empeigne : [z, demi-largeur, haut, bas] ; le bas repose sur la semelle (y = -0,052)
     const S = [[0.078, 0.035, -0.005, -0.055], [0.06, 0.045, 0.02, -0.057], [0.03, 0.05, 0.034, -0.057], [0.0, 0.051, 0.032, -0.057], [-0.035, 0.053, 0.016, -0.057],
       [-0.07, 0.055, 0.0, -0.057], [-0.105, 0.057, -0.013, -0.057], [-0.14, 0.056, -0.019, -0.057], [-0.17, 0.051, -0.023, -0.057], [-0.195, 0.041, -0.027, -0.056], [-0.21, 0.027, -0.033, -0.055]];
-    const lace = (z) => z < 0.0 && z > -0.085;
+    const lace = (z) => !civilian && z < 0.0 && z > -0.085;
     skinLoft(B, S.map(([z, w, t, d]) => ({ c: new V3(0, (t + d) / 2, z).applyMatrix4(fm), X: X.clone(), Y: new V3(0, 1, 0).transformDirection(fm), r: [w, w, (t - d) / 2, (t - d) / 2], n: 2.6, z, v: z })), hi ? 16 : 6, {
       cap0: 0.01, cap1: 0.011,
       wp: (p) => toW(loc(p).z),
