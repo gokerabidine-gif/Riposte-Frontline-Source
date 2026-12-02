@@ -162,7 +162,10 @@
     m.metalness = pbr.metallicFactor === undefined ? 0 : pbr.metallicFactor;
     m.roughness = pbr.roughnessFactor === undefined ? 1 : pbr.roughnessFactor;
     m.side = matDef.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
-    m.transparent = matDef.alphaMode === 'BLEND'; m.alphaTest = matDef.alphaMode === 'MASK' ? (matDef.alphaCutoff || 0.5) : 0;
+    m.opacity = color[3] === undefined ? 1 : color[3];
+    m.transparent = matDef.alphaMode === 'BLEND';
+    m.depthWrite = matDef.alphaMode !== 'BLEND';
+    m.alphaTest = matDef.alphaMode === 'MASK' ? (matDef.alphaCutoff || 0.5) : 0;
     m.needsUpdate = true;
   }
   function womanMaterial(key) {
