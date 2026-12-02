@@ -1,0 +1,54 @@
+name: Female character visual check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tools/dev/visual/female-character.js'
+      - 'build.py'
+      - 'shell.html'
+      - 'assets/**'
+      - '.github/workflows/female-character-visual.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Python image dependency
+        run: python -m pip install --upgrade pip pillow
+      - name: Build game
+        run: python build.py
+      - name: Install visual test dependencies
+        working-directory: tools/dev/visual
+        run: npm ci
+      - name: Install Chromium
+        working-directory: tools/dev/visual
+        run: npx playwright install --with-deps chromium
+      - name: Capture female character in game
+        working-directory: tools/dev/visual
+        run: |
+          export CHROMIUM="$(find "$HOME/.cache/ms-playwright" -type f \( -name chrome -o -name chromium \) | head -n 1)"
+          test -n "$CHROMIUM"
+          node female-character.js shots
+      - name: Upload in-game screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: female-character-in-game
+          path: tools/dev/visual/shots/female-character-in-game.png
+          if-no-files-found: warn
+          retention-days: 14
