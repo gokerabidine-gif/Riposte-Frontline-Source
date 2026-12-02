@@ -51,7 +51,7 @@ jobs:
         env:
           TENUES: female
           Q: low
-          VUES: pres-1,pres-2,tetes
+          VUES: face,tetes
         run: |
           export CHROMIUM="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
           test -n "$CHROMIUM"
