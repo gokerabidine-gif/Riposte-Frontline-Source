@@ -11,6 +11,7 @@
   const _womanSoldierGeometry = soldierGeometry;
   const _womanSoldierMaterial = soldierMaterial;
   const _womanSoldierPrebuild = soldierPrebuild;
+  const _womanSoldierMatsCsm = soldierMatsCsm;
   const WOMAN_FILE = 'woman-base-character.glb';
   const WOMAN_GEO = { hi: null, lo: null };
   const WOMAN_PLACEHOLDERS = { hi: null, lo: null };
@@ -105,13 +106,21 @@
       const binOffset = 20 + jsonLen + 8, binLen = dv.getUint32(20 + jsonLen, true), bin = bytes.slice(binOffset, binOffset + binLen);
       const primitive = gltf.meshes[0].primitives[0], attrs = primitive.attributes;
       const pos = womanAccessor(gltf, bin, attrs.POSITION), nor = womanAccessor(gltf, bin, attrs.NORMAL), uv = womanAccessor(gltf, bin, attrs.TEXCOORD_0);
-      // Apply the mesh node's authored translation/scale before calculating bone weights.
+      // Apply the mesh node's full local transform (matrix or TRS), not only translation/scale.
+      // This also rotates normals correctly when the authoring scene is not axis-aligned.
       const node = (gltf.nodes || []).find(n => n.mesh === 0) || {};
-      const tr = node.translation || [0, 0, 0], sc = node.scale || [1, 1, 1];
+      const nodeMatrix = node.matrix
+        ? new THREE.Matrix4().fromArray(node.matrix)
+        : new THREE.Matrix4().compose(
+            new V3(...(node.translation || [0, 0, 0])),
+            new THREE.Quaternion(...(node.rotation || [0, 0, 0, 1])),
+            new V3(...(node.scale || [1, 1, 1]))
+          );
+      const normalMatrix = new THREE.Matrix3().getNormalMatrix(nodeMatrix);
+      const point = new V3(), normal = new V3();
       for (let i = 0; i < pos.count; i++) {
-        pos.array[i * 3] = pos.array[i * 3] * sc[0] + tr[0];
-        pos.array[i * 3 + 1] = pos.array[i * 3 + 1] * sc[1] + tr[1];
-        pos.array[i * 3 + 2] = pos.array[i * 3 + 2] * sc[2] + tr[2];
+        point.fromArray(pos.array, i * 3).applyMatrix4(nodeMatrix).toArray(pos.array, i * 3);
+        if (nor) normal.fromArray(nor.array, i * 3).applyMatrix3(normalMatrix).normalize().toArray(nor.array, i * 3);
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos.array, 3));
@@ -173,6 +182,8 @@
       const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, envMapIntensity: 0.7 });
       m.userData.skU = { tag: { value: new THREE.Color(1, 1, 1) }, glow: { value: 0 }, neon: { value: 0 } };
       WOMAN_MATS[key] = m;
+      // In-game materials must join the cascade-shadow shader chain; preview stays lightweight.
+      if (key.startsWith('tp')) csmMaterial(m);
       womanLoad();
     }
     if (WOMAN_TEXTURES) womanApplyMaterial(WOMAN_MATS[key]);
@@ -192,6 +203,10 @@
     const i = SKIN_IDS.indexOf('woman');
     if (i >= 0) SKIN_IDS.splice(i, 1);
     try { _womanSoldierPrebuild(); } finally { if (i >= 0) SKIN_IDS.splice(i, 0, 'woman'); }
+  };
+  soldierMatsCsm = function () {
+    _womanSoldierMatsCsm();
+    for (const [key, m] of Object.entries(WOMAN_MATS)) if (key.startsWith('tp')) csmMaterial(m);
   };
   window.WOMAN_SKIN_MATERIAL = womanMaterial;
 })();
