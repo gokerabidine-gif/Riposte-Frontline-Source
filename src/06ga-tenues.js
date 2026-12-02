@@ -54,7 +54,7 @@ const SKINS = {
     tone: [[0.98, 0.97, 0.93], [0.46, 0.44, 0.43]],
   },
 };
-/* Personnage féminin autonome : même équipement tactique et même squelette, silhouette corporelle dédiée dans soldierBase. */
+/* Personnage féminin civil autonome : chaussures basses, même squelette et silhouette dédiée dans soldierBase. */
 SKINS.female = {
   ...SKINS.assault,
   name: _t('Tenue civile'),
@@ -62,7 +62,7 @@ SKINS.female = {
   seed: 684,
   sym: 'F',
   camo: { ...SKINS.assault.camo, base: '#77765e', soft: ['#89866a', '#68694f', '#77765b'], mid: ['#9b8d70', '#555847', '#424638'], n: [55, 45, 32], branch: ['#34372c'], hi: '#c4b89c' },
-  gear: { ...SKINS.assault.gear, boot: '#45464a', sole: '#202124', glove: '#c58e72' },
+  gear: { ...SKINS.assault.gear, boot: '#e5e2dc', sole: '#343434', glove: '#c58e72' },
   parts: { ...SKINS.assault.parts, helmet: false, mask: false, glasses: false, antenna: false, face: true, patch: false, carrier: false, pack: false },
   tone: [[1.08, 1.07, 1.03], [0.46, 0.46, 0.49]],
 };
