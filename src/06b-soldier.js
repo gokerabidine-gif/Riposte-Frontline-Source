@@ -225,7 +225,7 @@ function poseSoldier(e, dt) {
   const rec = e.recoil || 0;
   // direction de déplacement dans le repère du corps
   let dx = 0, dz = -1;
-  if (v > 0.25) { dx = lvx / v; dz = lvz / v; S.lth = Math.atan2(-lvx, -lvz); } else if (S.turn > 0.05) { dx = Math.sign(dyaw) * -1; dz = 0; }
+  if (v > 0.04) { dx = lvx / v; dz = lvz / v; S.lth = Math.atan2(-lvx, -lvz); } else if (S.turn > 0.05) { dx = Math.sign(dyaw) * -1; dz = 0; }
   const fwdc = -dz, back = smoothstep(-0.2, -0.6, fwdc);
   // foulée et cadence : le pied au sol recule exactement à la vitesse du corps
   const A = (lerp(0.17, 0.33, clamp(v / 4.5, 0, 1)) + run * 0.06) * (1 - c * 0.3) * (1 - back * 0.25) * Math.max(amp, 0.001);
