@@ -187,6 +187,7 @@ function poseSoldier(e, dt) {
   S.wasAir = air; S.airVy = e.vy || 0;
   const land = (S.ldV = sprV(S.ld, S.ldV, 0, 170, 13, dt), S.ld += S.ldV * dt);
   const run = S.runW, aw = smoothstep(0, 1, clamp(S.aimW, 0, 1)), sw = smoothstep(0, 1, S.sprW) * (1 - aw), airW = S.airW;
+  const wasMoving = S.lastV > 0.25;
   const acc = dt > 0 ? (v - S.lastV) / dt : 0; S.lastV = v;
   // amplitude globale du cycle (0 à l'arrêt, 1 en marche), lissée pour des départs et arrêts souples
   // (pivot sur place : debout, ce sont les pieds plantés qui font de vrais pas, voir footPlant ; accroupi, le cycle piétine)
@@ -234,6 +235,8 @@ function poseSoldier(e, dt) {
   // clips : la foulée est celle du clip (réduite avec l'amplitude), la cadence suit la vitesse
   const useC = ka > 1e-3;
   if (useC) { locoSel(v, S.lth || 0, sw, c, isP); rate = lerp(rate, v / (LOCO.L * LOCO.k * Math.max(ampV, 0.15)), wf); }
+  // Reprendre chaque départ depuis la pose d'appui gauche (phase 0), sans toucher à la caméra.
+  if (v > 0.25 && !wasMoving) S.cyc = 0;
   S.cyc = (S.cyc + Math.min(rate, 2.7) * dt * (1 - airW)) % 1;
   const LM = useC ? locoPose(S.cyc, LOCO.m) : null;
   // saut : pose du clip en l'air (part kA), creux et flexion de la réception (REC) ; glissade (S.slT, temps depuis son début ; le
