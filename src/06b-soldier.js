@@ -163,7 +163,7 @@ function poseSoldier(e, dt) {
   const S = e.model, J = S.J, L = _L;
   for (let i = 0; i < 15; i++) S.Jp[i].copy(J[i]);
   if (dt > 0) S.pdt = dt; // durée de cette image : le ragdoll en déduit la vitesse des articulations
-  if (S.cyc === undefined) { S.cyc = Math.random(); S.hipYaw = 0; S.aimW = 1; S.aimWV = 0; S.ld = 0; S.ldV = 0; S.wt = 0; S.wtV = 0; S.lk = 0; S.lkV = 0; S.lkp = 0; S.lkpV = 0; S.rg = 0; S.rgV = 0; S.hr = 0; S.hrV = 0; S.lean = 0; S.leanV = 0; S.sroll = 0; S.srollV = 0; S.blade = 0; S.bladeV = 0; S.twist = 0; S.twistV = 0; S.gby = 0; S.gbyV = 0; S.gbw = 0; S.gbwV = 0; S.rk = 0; S.rkV = 0; S.runW = 0; S.sprW = 0; S.airW = 0; S.lastYaw = e.yaw; S.turn = 0; S.t = Math.random() * 10; S.lastV = 0; S.fp = [0, 0]; S.fy = [0, 0]; S.fyG = [0, 0]; S.amp = 0; S.wasAir = false; S.gyL = 0; S.gyR = 0; }
+  if (S.cyc === undefined) { S.cyc = e.isPlayer ? 0 : Math.random(); S.hipYaw = 0; S.aimW = 1; S.aimWV = 0; S.ld = 0; S.ldV = 0; S.wt = 0; S.wtV = 0; S.lk = 0; S.lkV = 0; S.lkp = 0; S.lkpV = 0; S.rg = 0; S.rgV = 0; S.hr = 0; S.hrV = 0; S.lean = 0; S.leanV = 0; S.sroll = 0; S.srollV = 0; S.blade = 0; S.bladeV = 0; S.twist = 0; S.twistV = 0; S.gby = 0; S.gbyV = 0; S.gbw = 0; S.gbwV = 0; S.rk = 0; S.rkV = 0; S.runW = 0; S.sprW = 0; S.airW = 0; S.lastYaw = e.yaw; S.turn = 0; S.t = Math.random() * 10; S.lastV = 0; S.fp = [0, 0]; S.fy = [0, 0]; S.fyG = [0, 0]; S.amp = 0; S.wasAir = false; S.gyL = 0; S.gyR = 0; }
   S.t += dt;
   const v = hyp(e.vel.x, e.vel.z), c = e.crouchAmt || 0, K = S.kind || 'rifle', isP = K === 'pistol';
   // clips (06ac-loco.js)
