@@ -201,7 +201,11 @@ function touchBuild() {
     const near = fixed ? hyp(e.clientX - G.cx, e.clientY - G.cy) <= G.R * 2 : e.clientX < innerWidth * 0.46;
     if (near && !TC.move) {
       if (!fixed) { G.cx = e.clientX; G.cy = e.clientY; TC.el.stick.style.setProperty('--fx', touchFrac(e.clientX, 'x')); TC.el.stick.style.setProperty('--fy', touchFrac(e.clientY, 'y')); }
-      TC.move = { id: e.pointerId, g: G }; root.setPointerCapture(e.pointerId); TC.el.stick.classList.add('on'); touchStick(e);
+      TC.move = { id: e.pointerId, g: G }; root.setPointerCapture(e.pointerId); TC.el.stick.classList.add('on');
+      // A pointer-down is only acquisition, not a direction command. Wait for actual drag movement
+      // so touching the lower edge of the fixed stick cannot send a brief backward impulse.
+      TOUCH.mx = TOUCH.mz = 0; TC.stickRun = false; touchSprint();
+      TC.el.stick.querySelector('b').style.transform = '';
     } else if (!near && !TC.look) { TC.look = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp }; root.setPointerCapture(e.pointerId); touchTapDown(e); }
   });
   root.addEventListener('pointermove', (e) => {
